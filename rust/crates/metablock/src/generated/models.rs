@@ -577,6 +577,228 @@ impl std::fmt::Display for AiToolName {
     }
 }
 
+/// Usage totalled by the groups and the period asked for
+///
+/// A group not asked for is none.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct AiUsage {
+    /// Requests sent
+    pub requests: i64,
+    /// Input tokens, without the ones read from or written to cache
+    pub input_tokens: i64,
+    /// Output tokens
+    pub output_tokens: i64,
+    /// Input tokens read from cache
+    pub cache_read_tokens: i64,
+    /// Input tokens written to cache for 5 minutes
+    pub cache_write_tokens: i64,
+    /// Input tokens written to cache for 1 hour
+    pub cache_write_1h_tokens: i64,
+    /// Input tokens of the long context requests, without the ones read from or written to cache
+    pub long_context_input_tokens: i64,
+    /// Output tokens of the long context requests
+    pub long_context_output_tokens: i64,
+    /// Input tokens of the long context requests read from cache
+    pub long_context_cache_read_tokens: i64,
+    /// Input tokens of the long context requests written to cache for 5 minutes
+    pub long_context_cache_write_tokens: i64,
+    /// Milliseconds the runs took, none when unknown
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<i64>,
+    /// ISO 4217 code of the currency of the cost
+    pub currency: String,
+    /// Cost of the tokens at the prices they were charged at
+    pub cost: String,
+    /// Start of the period, none when no interval is asked for
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_util::datetime::option"
+    )]
+    pub period: Option<DateTime<Utc>>,
+    /// Space of the organization charged
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub space_id: Option<String>,
+    /// Organization charged
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub org_id: Option<String>,
+    /// User who asked
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<String>,
+    /// Agent the model ran for
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent_id: Option<String>,
+    /// Model used
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<String>,
+    /// Chat session the model ran for
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
+}
+
+/// What the usage is totalled by
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum AiUsageGroup {
+    #[serde(rename = "unspecified")]
+    Unspecified,
+    #[serde(rename = "org")]
+    Org,
+    #[serde(rename = "user")]
+    User,
+    #[serde(rename = "agent")]
+    Agent,
+    #[serde(rename = "model")]
+    Model,
+    #[serde(rename = "session")]
+    Session,
+    #[serde(rename = "space")]
+    Space,
+    /// A value this version of the client does not know
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl AiUsageGroup {
+    /// The value the API uses
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Unspecified => "unspecified",
+            Self::Org => "org",
+            Self::User => "user",
+            Self::Agent => "agent",
+            Self::Model => "model",
+            Self::Session => "session",
+            Self::Space => "space",
+            Self::Other(value) => value,
+        }
+    }
+}
+
+impl From<&str> for AiUsageGroup {
+    fn from(value: &str) -> Self {
+        match value {
+            "unspecified" => Self::Unspecified,
+            "org" => Self::Org,
+            "user" => Self::User,
+            "agent" => Self::Agent,
+            "model" => Self::Model,
+            "session" => Self::Session,
+            "space" => Self::Space,
+            _ => Self::Other(value.to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for AiUsageGroup {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// Length of the time periods the usage is totalled over
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum AiUsageInterval {
+    #[serde(rename = "unspecified")]
+    Unspecified,
+    #[serde(rename = "hour")]
+    Hour,
+    #[serde(rename = "day")]
+    Day,
+    #[serde(rename = "month")]
+    Month,
+    /// A value this version of the client does not know
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl AiUsageInterval {
+    /// The value the API uses
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Unspecified => "unspecified",
+            Self::Hour => "hour",
+            Self::Day => "day",
+            Self::Month => "month",
+            Self::Other(value) => value,
+        }
+    }
+}
+
+impl From<&str> for AiUsageInterval {
+    fn from(value: &str) -> Self {
+        match value {
+            "unspecified" => Self::Unspecified,
+            "hour" => Self::Hour,
+            "day" => Self::Day,
+            "month" => Self::Month,
+            _ => Self::Other(value.to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for AiUsageInterval {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+/// The token usage and cost of one backend agent run or one chat model request
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct AiUsageRecord {
+    /// Requests sent
+    pub requests: i64,
+    /// Input tokens, without the ones read from or written to cache
+    pub input_tokens: i64,
+    /// Output tokens
+    pub output_tokens: i64,
+    /// Input tokens read from cache
+    pub cache_read_tokens: i64,
+    /// Input tokens written to cache for 5 minutes
+    pub cache_write_tokens: i64,
+    /// Input tokens written to cache for 1 hour
+    pub cache_write_1h_tokens: i64,
+    /// Input tokens of the long context requests, without the ones read from or written to cache
+    pub long_context_input_tokens: i64,
+    /// Output tokens of the long context requests
+    pub long_context_output_tokens: i64,
+    /// Input tokens of the long context requests read from cache
+    pub long_context_cache_read_tokens: i64,
+    /// Input tokens of the long context requests written to cache for 5 minutes
+    pub long_context_cache_write_tokens: i64,
+    /// Milliseconds the runs took, none when unknown
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration_ms: Option<i64>,
+    /// ISO 4217 code of the currency of the cost
+    pub currency: String,
+    /// Cost of the tokens at the prices they were charged at
+    pub cost: String,
+    /// Usage unique ID
+    pub id: i64,
+    /// Space of the organization charged
+    pub space_id: String,
+    /// Organization charged
+    pub org_id: String,
+    /// User who asked, none for backend tasks
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user_id: Option<String>,
+    /// Agent the model ran for
+    pub agent_id: String,
+    /// Model used
+    pub model_id: String,
+    /// Version of the model prices charged
+    pub price_version: i64,
+    /// Chat session the model ran for, none for backend tasks
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub session_id: Option<String>,
+    /// When the model was called
+    #[serde(deserialize_with = "crate::serde_util::datetime::required")]
+    pub created: DateTime<Utc>,
+}
+
 /// Credentials of an account, an account can have several
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
@@ -2740,6 +2962,10 @@ pub enum MetablockPermission {
     OrgAppIdentitiesDelete,
     #[serde(rename = "org_app_token_create")]
     OrgAppTokenCreate,
+    #[serde(rename = "org_members_update")]
+    OrgMembersUpdate,
+    #[serde(rename = "org_members_delete")]
+    OrgMembersDelete,
     #[serde(rename = "space_create")]
     SpaceCreate,
     #[serde(rename = "space_read")]
@@ -2778,6 +3004,30 @@ pub enum MetablockPermission {
     ServerAppsUpdate,
     #[serde(rename = "server_app_deployments_create")]
     ServerAppDeploymentsCreate,
+    #[serde(rename = "accounts_read")]
+    AccountsRead,
+    #[serde(rename = "account_read")]
+    AccountRead,
+    #[serde(rename = "accounts_create")]
+    AccountsCreate,
+    #[serde(rename = "accounts_update")]
+    AccountsUpdate,
+    #[serde(rename = "accounts_delete")]
+    AccountsDelete,
+    #[serde(rename = "api_keys_read")]
+    ApiKeysRead,
+    #[serde(rename = "api_keys_store")]
+    ApiKeysStore,
+    #[serde(rename = "api_keys_delete")]
+    ApiKeysDelete,
+    #[serde(rename = "ai_agents_read")]
+    AiAgentsRead,
+    #[serde(rename = "ai_agents_create")]
+    AiAgentsCreate,
+    #[serde(rename = "ai_agents_update")]
+    AiAgentsUpdate,
+    #[serde(rename = "ai_usage_read")]
+    AiUsageRead,
     /// A value this version of the client does not know
     #[serde(untagged)]
     Other(String),
@@ -2805,6 +3055,8 @@ impl MetablockPermission {
             Self::OrgAppIdentitiesCreate => "org_app_identities_create",
             Self::OrgAppIdentitiesDelete => "org_app_identities_delete",
             Self::OrgAppTokenCreate => "org_app_token_create",
+            Self::OrgMembersUpdate => "org_members_update",
+            Self::OrgMembersDelete => "org_members_delete",
             Self::SpaceCreate => "space_create",
             Self::SpaceRead => "space_read",
             Self::SpaceUpdate => "space_update",
@@ -2824,6 +3076,18 @@ impl MetablockPermission {
             Self::ServerAppsRead => "server_apps_read",
             Self::ServerAppsUpdate => "server_apps_update",
             Self::ServerAppDeploymentsCreate => "server_app_deployments_create",
+            Self::AccountsRead => "accounts_read",
+            Self::AccountRead => "account_read",
+            Self::AccountsCreate => "accounts_create",
+            Self::AccountsUpdate => "accounts_update",
+            Self::AccountsDelete => "accounts_delete",
+            Self::ApiKeysRead => "api_keys_read",
+            Self::ApiKeysStore => "api_keys_store",
+            Self::ApiKeysDelete => "api_keys_delete",
+            Self::AiAgentsRead => "ai_agents_read",
+            Self::AiAgentsCreate => "ai_agents_create",
+            Self::AiAgentsUpdate => "ai_agents_update",
+            Self::AiUsageRead => "ai_usage_read",
             Self::Other(value) => value,
         }
     }
@@ -2850,6 +3114,8 @@ impl From<&str> for MetablockPermission {
             "org_app_identities_create" => Self::OrgAppIdentitiesCreate,
             "org_app_identities_delete" => Self::OrgAppIdentitiesDelete,
             "org_app_token_create" => Self::OrgAppTokenCreate,
+            "org_members_update" => Self::OrgMembersUpdate,
+            "org_members_delete" => Self::OrgMembersDelete,
             "space_create" => Self::SpaceCreate,
             "space_read" => Self::SpaceRead,
             "space_update" => Self::SpaceUpdate,
@@ -2869,6 +3135,18 @@ impl From<&str> for MetablockPermission {
             "server_apps_read" => Self::ServerAppsRead,
             "server_apps_update" => Self::ServerAppsUpdate,
             "server_app_deployments_create" => Self::ServerAppDeploymentsCreate,
+            "accounts_read" => Self::AccountsRead,
+            "account_read" => Self::AccountRead,
+            "accounts_create" => Self::AccountsCreate,
+            "accounts_update" => Self::AccountsUpdate,
+            "accounts_delete" => Self::AccountsDelete,
+            "api_keys_read" => Self::ApiKeysRead,
+            "api_keys_store" => Self::ApiKeysStore,
+            "api_keys_delete" => Self::ApiKeysDelete,
+            "ai_agents_read" => Self::AiAgentsRead,
+            "ai_agents_create" => Self::AiAgentsCreate,
+            "ai_agents_update" => Self::AiAgentsUpdate,
+            "ai_usage_read" => Self::AiUsageRead,
             _ => Self::Other(value.to_string()),
         }
     }
@@ -3465,7 +3743,7 @@ pub struct Role {
     /// Role description
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permissions: Option<Vec<MetablockPermission>>,
     /// Role name - must be a slug, unique within the organization
@@ -3488,7 +3766,7 @@ impl Role {
         self
     }
 
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     pub fn permissions(mut self, permissions: Vec<MetablockPermission>) -> Self {
         self.permissions = Some(permissions);
         self
@@ -4944,13 +5222,27 @@ impl UpdateOrg {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct UpdateOrgMember {
+    /// Names of the roles the member holds after the update. A role the member holds now and is not in the list is taken away.
+    pub roles: Vec<String>,
+}
+
+impl UpdateOrgMember {
+    /// Create it from the required fields
+    pub fn new(roles: Vec<String>) -> Self {
+        Self { roles: roles }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct UpdateRole {
     /// Role description
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permissions: Option<Vec<MetablockPermission>>,
 }
@@ -4970,7 +5262,7 @@ impl UpdateRole {
         self
     }
 
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     pub fn permissions(mut self, permissions: Vec<MetablockPermission>) -> Self {
         self.permissions = Some(permissions);
         self
@@ -5916,6 +6208,242 @@ impl GetOrgMembersQuery {
         }
         if let Some(value) = &self.limit {
             pairs.push(("limit", value.to_string()));
+        }
+        pairs
+    }
+}
+
+/// Query parameters of `get_org_usage`
+#[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct GetOrgUsageQuery {
+    /// Only the usage of this user
+    pub user_id: Option<String>,
+    /// Only the usage of this agent
+    pub agent_id: Option<String>,
+    /// Only the usage of this model
+    pub model_id: Option<String>,
+    /// Only the usage of this chat session
+    pub session_id: Option<String>,
+    /// Only the usage from this time, included
+    pub start: Option<DateTime<Utc>>,
+    /// Only the usage before this time, excluded
+    pub end: Option<DateTime<Utc>>,
+    /// Total the usage by these, a single total when empty
+    pub group_by: Option<Vec<AiUsageGroup>>,
+    /// Total the usage over periods of this length, over the whole time when unspecified
+    pub interval: Option<AiUsageInterval>,
+}
+
+impl GetOrgUsageQuery {
+    /// Create it from the required fields
+    pub fn new() -> Self {
+        Self {
+            user_id: None,
+            agent_id: None,
+            model_id: None,
+            session_id: None,
+            start: None,
+            end: None,
+            group_by: None,
+            interval: None,
+        }
+    }
+
+    /// Only the usage of this user
+    pub fn user_id(mut self, user_id: impl Into<String>) -> Self {
+        self.user_id = Some(user_id.into());
+        self
+    }
+
+    /// Only the usage of this agent
+    pub fn agent_id(mut self, agent_id: impl Into<String>) -> Self {
+        self.agent_id = Some(agent_id.into());
+        self
+    }
+
+    /// Only the usage of this model
+    pub fn model_id(mut self, model_id: impl Into<String>) -> Self {
+        self.model_id = Some(model_id.into());
+        self
+    }
+
+    /// Only the usage of this chat session
+    pub fn session_id(mut self, session_id: impl Into<String>) -> Self {
+        self.session_id = Some(session_id.into());
+        self
+    }
+
+    /// Only the usage from this time, included
+    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+        self.start = Some(start);
+        self
+    }
+
+    /// Only the usage before this time, excluded
+    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+        self.end = Some(end);
+        self
+    }
+
+    /// Total the usage by these, a single total when empty
+    pub fn group_by(mut self, group_by: Vec<AiUsageGroup>) -> Self {
+        self.group_by = Some(group_by);
+        self
+    }
+
+    /// Total the usage over periods of this length, over the whole time when unspecified
+    pub fn interval(mut self, interval: AiUsageInterval) -> Self {
+        self.interval = Some(interval);
+        self
+    }
+}
+
+impl GetOrgUsageQuery {
+    pub(crate) fn pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+        if let Some(value) = &self.user_id {
+            pairs.push(("user_id", value.to_string()));
+        }
+        if let Some(value) = &self.agent_id {
+            pairs.push(("agent_id", value.to_string()));
+        }
+        if let Some(value) = &self.model_id {
+            pairs.push(("model_id", value.to_string()));
+        }
+        if let Some(value) = &self.session_id {
+            pairs.push(("session_id", value.to_string()));
+        }
+        if let Some(value) = &self.start {
+            pairs.push(("start", value.to_rfc3339()));
+        }
+        if let Some(value) = &self.end {
+            pairs.push(("end", value.to_rfc3339()));
+        }
+        if let Some(value) = &self.group_by {
+            for value in value {
+                pairs.push(("group_by", value.to_string()));
+            }
+        }
+        if let Some(value) = &self.interval {
+            pairs.push(("interval", value.to_string()));
+        }
+        pairs
+    }
+}
+
+/// Query parameters of `get_org_usage_records`
+#[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct GetOrgUsageRecordsQuery {
+    /// Only the usage of this user
+    pub user_id: Option<String>,
+    /// Only the usage of this agent
+    pub agent_id: Option<String>,
+    /// Only the usage of this model
+    pub model_id: Option<String>,
+    /// Only the usage of this chat session
+    pub session_id: Option<String>,
+    /// Only the usage from this time, included
+    pub start: Option<DateTime<Utc>>,
+    /// Only the usage before this time, excluded
+    pub end: Option<DateTime<Utc>>,
+    /// Limit the number of results
+    pub limit: Option<i64>,
+    /// Cursor for pagination, use the x-cursor header from the previous response
+    pub cursor: Option<String>,
+}
+
+impl GetOrgUsageRecordsQuery {
+    /// Create it from the required fields
+    pub fn new() -> Self {
+        Self {
+            user_id: None,
+            agent_id: None,
+            model_id: None,
+            session_id: None,
+            start: None,
+            end: None,
+            limit: None,
+            cursor: None,
+        }
+    }
+
+    /// Only the usage of this user
+    pub fn user_id(mut self, user_id: impl Into<String>) -> Self {
+        self.user_id = Some(user_id.into());
+        self
+    }
+
+    /// Only the usage of this agent
+    pub fn agent_id(mut self, agent_id: impl Into<String>) -> Self {
+        self.agent_id = Some(agent_id.into());
+        self
+    }
+
+    /// Only the usage of this model
+    pub fn model_id(mut self, model_id: impl Into<String>) -> Self {
+        self.model_id = Some(model_id.into());
+        self
+    }
+
+    /// Only the usage of this chat session
+    pub fn session_id(mut self, session_id: impl Into<String>) -> Self {
+        self.session_id = Some(session_id.into());
+        self
+    }
+
+    /// Only the usage from this time, included
+    pub fn start(mut self, start: DateTime<Utc>) -> Self {
+        self.start = Some(start);
+        self
+    }
+
+    /// Only the usage before this time, excluded
+    pub fn end(mut self, end: DateTime<Utc>) -> Self {
+        self.end = Some(end);
+        self
+    }
+
+    /// Limit the number of results
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Cursor for pagination, use the x-cursor header from the previous response
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+}
+
+impl GetOrgUsageRecordsQuery {
+    pub(crate) fn pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+        if let Some(value) = &self.user_id {
+            pairs.push(("user_id", value.to_string()));
+        }
+        if let Some(value) = &self.agent_id {
+            pairs.push(("agent_id", value.to_string()));
+        }
+        if let Some(value) = &self.model_id {
+            pairs.push(("model_id", value.to_string()));
+        }
+        if let Some(value) = &self.session_id {
+            pairs.push(("session_id", value.to_string()));
+        }
+        if let Some(value) = &self.start {
+            pairs.push(("start", value.to_rfc3339()));
+        }
+        if let Some(value) = &self.end {
+            pairs.push(("end", value.to_rfc3339()));
+        }
+        if let Some(value) = &self.limit {
+            pairs.push(("limit", value.to_string()));
+        }
+        if let Some(value) = &self.cursor {
+            pairs.push(("cursor", value.to_string()));
         }
         pairs
     }

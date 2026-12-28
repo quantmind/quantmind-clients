@@ -1,6 +1,7 @@
 import pytest
 
 from metablock import Metablock
+from metablock.schema import AiUsageGroup, AiUsageInterval
 
 pytestmark = pytest.mark.asyncio(loop_scope="module")
 
@@ -55,3 +56,16 @@ async def test_org_agent_versions(cli: Metablock) -> None:
         pytest.skip("organization has no agents")
     versions = await cli.ai.org_agent_versions(agents[0].id)
     assert isinstance(versions, list)
+
+
+async def test_org_usage(cli: Metablock) -> None:
+    usage = await cli.ai.org_usage(
+        group_by=[AiUsageGroup.agent, AiUsageGroup.model],
+        interval=AiUsageInterval.month,
+    )
+    assert isinstance(usage, list)
+
+
+async def test_org_usage_records(cli: Metablock) -> None:
+    records = await cli.ai.org_usage_records(limit=10)
+    assert isinstance(records, list)

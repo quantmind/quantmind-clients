@@ -7116,6 +7116,184 @@
                 }
             }
         },
+        "/orgs/{org_id_or_name}/members/{user_id}": {
+            "patch": {
+                "tags": [
+                    "Orgs"
+                ],
+                "summary": "Update the roles of an organization member",
+                "description": "Replace the roles a member of the Organization holds. You must hold every permission granted by the roles the member has and the roles you give. Only an owner can give or take away the owner role, and an Organization always keeps an owner.",
+                "operationId": "update_org_member",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "User ID of the member",
+                            "title": "User Id"
+                        },
+                        "description": "User ID of the member"
+                    },
+                    {
+                        "name": "org_id_or_name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Organization ID or name",
+                            "title": "Org Id Or Name"
+                        },
+                        "description": "Organization ID or name"
+                    },
+                    {
+                        "name": "x-metablock-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the metablock API"
+                        },
+                        "description": "The API key for the metablock API"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOrgMember"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The member with the new roles",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrgMember"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "User is not a member of organization, does not have valid permissions, or a role grants permissions the user does not hold"
+                    },
+                    "404": {
+                        "description": "Organization or member not found"
+                    },
+                    "409": {
+                        "description": "The member is the only owner, or the account of the member is not active"
+                    },
+                    "422": {
+                        "description": "Invalid parameters, or unknown role"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Orgs"
+                ],
+                "summary": "Remove an organization member",
+                "description": "Remove a member from the Organization, with every role they hold in it. The account of the user is not deleted. You must hold every permission the member has, and the only owner cannot be removed.",
+                "operationId": "delete_org_member",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "User ID of the member",
+                            "title": "User Id"
+                        },
+                        "description": "User ID of the member"
+                    },
+                    {
+                        "name": "org_id_or_name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Organization ID or name",
+                            "title": "Org Id Or Name"
+                        },
+                        "description": "Organization ID or name"
+                    },
+                    {
+                        "name": "x-metablock-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the metablock API"
+                        },
+                        "description": "The API key for the metablock API"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Member removed"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "User is not a member of organization, does not have valid permissions, or a role grants permissions the user does not hold"
+                    },
+                    "404": {
+                        "description": "Organization or member not found"
+                    },
+                    "409": {
+                        "description": "The member is the only owner"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/orgs/{org_id_or_name}/apps": {
             "get": {
                 "tags": [
@@ -7270,7 +7448,7 @@
                     "Orgs"
                 ],
                 "summary": "Create an organization app",
-                "description": "Create an app of the Organization with one of its roles. An app is a member which authenticates with its identities only, it cannot log in.",
+                "description": "Create an app of the Organization with one of its roles. An app is a member which authenticates with its identities only, it cannot log in. You must hold every permission the role grants, and only an owner can give the owner role.",
                 "operationId": "create_org_app",
                 "security": [
                     {
@@ -8065,7 +8243,7 @@
                     "Orgs"
                 ],
                 "summary": "Create an organization role",
-                "description": "Create a new role for an Organization",
+                "description": "Create a new role for an Organization. You must hold every permission the role grants.",
                 "operationId": "create_org_role",
                 "security": [
                     {
@@ -8233,7 +8411,7 @@
                     "Orgs"
                 ],
                 "summary": "Update an organization role",
-                "description": "Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated.",
+                "description": "Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated. You must hold every permission you add to the role.",
                 "operationId": "update_org_role",
                 "security": [
                     {
@@ -8547,7 +8725,7 @@
                     "Orgs"
                 ],
                 "summary": "Invite someone to join the organization",
-                "description": "Invite an email address to join the Organization with a set of its roles, and email them the link they accept it by. Inviting an address which already has an invitation renews it: a fresh link is issued and the previous one stops working.",
+                "description": "Invite an email address to join the Organization with a set of its roles, and email them the link they accept it by. Inviting an address which already has an invitation renews it: a fresh link is issued and the previous one stops working. You must hold every permission the role grants, and only an owner can offer the owner role.",
                 "operationId": "create_org_invite",
                 "security": [
                     {
@@ -10436,6 +10614,431 @@
                 }
             }
         },
+        "/ai/org/usage": {
+            "get": {
+                "tags": [
+                    "AI"
+                ],
+                "summary": "AI usage totals of an organization",
+                "description": "Total the tokens, requests and cost of the AI models charged to the organization, optionally by user, agent, model or chat session, and over hours, days or months. A total is per currency",
+                "operationId": "get_org_usage",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this user",
+                            "title": "User Id"
+                        },
+                        "description": "Only the usage of this user"
+                    },
+                    {
+                        "name": "agent_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this agent",
+                            "title": "Agent Id"
+                        },
+                        "description": "Only the usage of this agent"
+                    },
+                    {
+                        "name": "model_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this model",
+                            "title": "Model Id"
+                        },
+                        "description": "Only the usage of this model"
+                    },
+                    {
+                        "name": "session_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this chat session",
+                            "title": "Session Id"
+                        },
+                        "description": "Only the usage of this chat session"
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage from this time, included",
+                            "title": "Start"
+                        },
+                        "description": "Only the usage from this time, included"
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage before this time, excluded",
+                            "title": "End"
+                        },
+                        "description": "Only the usage before this time, excluded"
+                    },
+                    {
+                        "name": "group_by",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/AiUsageGroup"
+                            },
+                            "description": "Total the usage by these, a single total when empty",
+                            "title": "Group By"
+                        },
+                        "description": "Total the usage by these, a single total when empty"
+                    },
+                    {
+                        "name": "interval",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "$ref": "#/components/schemas/AiUsageInterval",
+                            "description": "Total the usage over periods of this length, over the whole time when unspecified",
+                            "default": "unspecified"
+                        },
+                        "description": "Total the usage over periods of this length, over the whole time when unspecified"
+                    },
+                    {
+                        "name": "x-metablock-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the metablock API"
+                        },
+                        "description": "The API key for the metablock API"
+                    },
+                    {
+                        "name": "x-metablock-org-id",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "title": "Organization",
+                            "description": "ID of the organization the request acts within"
+                        },
+                        "description": "ID of the organization the request acts within"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AiUsage"
+                                    },
+                                    "title": "Response Get Org Usage"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/ai/org/usage/records": {
+            "get": {
+                "tags": [
+                    "AI"
+                ],
+                "summary": "List the AI usage of an organization",
+                "description": "Retrieve the usage of the AI models charged to the organization, one record per agent run or chat model request, newest first, with its cost",
+                "operationId": "get_org_usage_records",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this user",
+                            "title": "User Id"
+                        },
+                        "description": "Only the usage of this user"
+                    },
+                    {
+                        "name": "agent_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this agent",
+                            "title": "Agent Id"
+                        },
+                        "description": "Only the usage of this agent"
+                    },
+                    {
+                        "name": "model_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this model",
+                            "title": "Model Id"
+                        },
+                        "description": "Only the usage of this model"
+                    },
+                    {
+                        "name": "session_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage of this chat session",
+                            "title": "Session Id"
+                        },
+                        "description": "Only the usage of this chat session"
+                    },
+                    {
+                        "name": "start",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage from this time, included",
+                            "title": "Start"
+                        },
+                        "description": "Only the usage from this time, included"
+                    },
+                    {
+                        "name": "end",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "date-time"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the usage before this time, excluded",
+                            "title": "End"
+                        },
+                        "description": "Only the usage before this time, excluded"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 500,
+                            "exclusiveMinimum": 0,
+                            "description": "Limit the number of results",
+                            "default": 250,
+                            "title": "Limit"
+                        },
+                        "description": "Limit the number of results"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Cursor for pagination, use the x-cursor header from the previous response",
+                            "default": "",
+                            "title": "Cursor"
+                        },
+                        "description": "Cursor for pagination, use the x-cursor header from the previous response"
+                    },
+                    {
+                        "name": "x-metablock-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the metablock API"
+                        },
+                        "description": "The API key for the metablock API"
+                    },
+                    {
+                        "name": "x-metablock-org-id",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "title": "Organization",
+                            "description": "ID of the organization the request acts within"
+                        },
+                        "description": "ID of the organization the request acts within"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AiUsageRecord"
+                                    },
+                                    "title": "Response Get Org Usage Records"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/accounts": {
             "get": {
                 "tags": [
@@ -12040,6 +12643,371 @@
                 ],
                 "title": "AiToolName",
                 "description": "A tool agents can call, by the name the websocket server registers it as\n\nA public tool can be added by any organization to its own agents, a\nprivate one only by the metablock admins."
+            },
+            "AiUsage": {
+                "properties": {
+                    "requests": {
+                        "type": "integer",
+                        "title": "Requests",
+                        "description": "Requests sent"
+                    },
+                    "input_tokens": {
+                        "type": "integer",
+                        "title": "Input Tokens",
+                        "description": "Input tokens, without the ones read from or written to cache"
+                    },
+                    "output_tokens": {
+                        "type": "integer",
+                        "title": "Output Tokens",
+                        "description": "Output tokens"
+                    },
+                    "cache_read_tokens": {
+                        "type": "integer",
+                        "title": "Cache Read Tokens",
+                        "description": "Input tokens read from cache"
+                    },
+                    "cache_write_tokens": {
+                        "type": "integer",
+                        "title": "Cache Write Tokens",
+                        "description": "Input tokens written to cache for 5 minutes"
+                    },
+                    "cache_write_1h_tokens": {
+                        "type": "integer",
+                        "title": "Cache Write 1H Tokens",
+                        "description": "Input tokens written to cache for 1 hour"
+                    },
+                    "long_context_input_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Input Tokens",
+                        "description": "Input tokens of the long context requests, without the ones read from or written to cache"
+                    },
+                    "long_context_output_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Output Tokens",
+                        "description": "Output tokens of the long context requests"
+                    },
+                    "long_context_cache_read_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Cache Read Tokens",
+                        "description": "Input tokens of the long context requests read from cache"
+                    },
+                    "long_context_cache_write_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Cache Write Tokens",
+                        "description": "Input tokens of the long context requests written to cache for 5 minutes"
+                    },
+                    "duration_ms": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Duration Ms",
+                        "description": "Milliseconds the runs took, none when unknown"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "title": "Currency",
+                        "description": "ISO 4217 code of the currency of the cost"
+                    },
+                    "cost": {
+                        "type": "string",
+                        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                        "title": "Cost",
+                        "description": "Cost of the tokens at the prices they were charged at"
+                    },
+                    "period": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Period",
+                        "description": "Start of the period, none when no interval is asked for"
+                    },
+                    "space_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Space Id",
+                        "description": "Space of the organization charged"
+                    },
+                    "org_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Org Id",
+                        "description": "Organization charged"
+                    },
+                    "user_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "User Id",
+                        "description": "User who asked"
+                    },
+                    "agent_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Agent Id",
+                        "description": "Agent the model ran for"
+                    },
+                    "model_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Model Id",
+                        "description": "Model used"
+                    },
+                    "session_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Session Id",
+                        "description": "Chat session the model ran for"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "requests",
+                    "input_tokens",
+                    "output_tokens",
+                    "cache_read_tokens",
+                    "cache_write_tokens",
+                    "cache_write_1h_tokens",
+                    "long_context_input_tokens",
+                    "long_context_output_tokens",
+                    "long_context_cache_read_tokens",
+                    "long_context_cache_write_tokens",
+                    "currency",
+                    "cost"
+                ],
+                "title": "AiUsage",
+                "description": "Usage totalled by the groups and the period asked for\n\nA group not asked for is none."
+            },
+            "AiUsageGroup": {
+                "type": "string",
+                "enum": [
+                    "unspecified",
+                    "org",
+                    "user",
+                    "agent",
+                    "model",
+                    "session",
+                    "space"
+                ],
+                "title": "AiUsageGroup",
+                "description": "What the usage is totalled by"
+            },
+            "AiUsageInterval": {
+                "type": "string",
+                "enum": [
+                    "unspecified",
+                    "hour",
+                    "day",
+                    "month"
+                ],
+                "title": "AiUsageInterval",
+                "description": "Length of the time periods the usage is totalled over"
+            },
+            "AiUsageRecord": {
+                "properties": {
+                    "requests": {
+                        "type": "integer",
+                        "title": "Requests",
+                        "description": "Requests sent"
+                    },
+                    "input_tokens": {
+                        "type": "integer",
+                        "title": "Input Tokens",
+                        "description": "Input tokens, without the ones read from or written to cache"
+                    },
+                    "output_tokens": {
+                        "type": "integer",
+                        "title": "Output Tokens",
+                        "description": "Output tokens"
+                    },
+                    "cache_read_tokens": {
+                        "type": "integer",
+                        "title": "Cache Read Tokens",
+                        "description": "Input tokens read from cache"
+                    },
+                    "cache_write_tokens": {
+                        "type": "integer",
+                        "title": "Cache Write Tokens",
+                        "description": "Input tokens written to cache for 5 minutes"
+                    },
+                    "cache_write_1h_tokens": {
+                        "type": "integer",
+                        "title": "Cache Write 1H Tokens",
+                        "description": "Input tokens written to cache for 1 hour"
+                    },
+                    "long_context_input_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Input Tokens",
+                        "description": "Input tokens of the long context requests, without the ones read from or written to cache"
+                    },
+                    "long_context_output_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Output Tokens",
+                        "description": "Output tokens of the long context requests"
+                    },
+                    "long_context_cache_read_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Cache Read Tokens",
+                        "description": "Input tokens of the long context requests read from cache"
+                    },
+                    "long_context_cache_write_tokens": {
+                        "type": "integer",
+                        "title": "Long Context Cache Write Tokens",
+                        "description": "Input tokens of the long context requests written to cache for 5 minutes"
+                    },
+                    "duration_ms": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Duration Ms",
+                        "description": "Milliseconds the runs took, none when unknown"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "title": "Currency",
+                        "description": "ISO 4217 code of the currency of the cost"
+                    },
+                    "cost": {
+                        "type": "string",
+                        "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                        "title": "Cost",
+                        "description": "Cost of the tokens at the prices they were charged at"
+                    },
+                    "id": {
+                        "type": "integer",
+                        "title": "Id",
+                        "description": "Usage unique ID"
+                    },
+                    "space_id": {
+                        "type": "string",
+                        "title": "Space Id",
+                        "description": "Space of the organization charged"
+                    },
+                    "org_id": {
+                        "type": "string",
+                        "title": "Org Id",
+                        "description": "Organization charged"
+                    },
+                    "user_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "User Id",
+                        "description": "User who asked, none for backend tasks"
+                    },
+                    "agent_id": {
+                        "type": "string",
+                        "title": "Agent Id",
+                        "description": "Agent the model ran for"
+                    },
+                    "model_id": {
+                        "type": "string",
+                        "title": "Model Id",
+                        "description": "Model used"
+                    },
+                    "price_version": {
+                        "type": "integer",
+                        "title": "Price Version",
+                        "description": "Version of the model prices charged"
+                    },
+                    "session_id": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Session Id",
+                        "description": "Chat session the model ran for, none for backend tasks"
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created",
+                        "description": "When the model was called"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "requests",
+                    "input_tokens",
+                    "output_tokens",
+                    "cache_read_tokens",
+                    "cache_write_tokens",
+                    "cache_write_1h_tokens",
+                    "long_context_input_tokens",
+                    "long_context_output_tokens",
+                    "long_context_cache_read_tokens",
+                    "long_context_cache_write_tokens",
+                    "currency",
+                    "cost",
+                    "id",
+                    "space_id",
+                    "org_id",
+                    "agent_id",
+                    "model_id",
+                    "price_version",
+                    "created"
+                ],
+                "title": "AiUsageRecord",
+                "description": "The token usage and cost of one backend agent run or one chat model request"
             },
             "ApiKey": {
                 "properties": {
@@ -14025,6 +14993,8 @@
                     "org_app_identities_create",
                     "org_app_identities_delete",
                     "org_app_token_create",
+                    "org_members_update",
+                    "org_members_delete",
                     "space_create",
                     "space_read",
                     "space_update",
@@ -14043,7 +15013,19 @@
                     "server_apps_create",
                     "server_apps_read",
                     "server_apps_update",
-                    "server_app_deployments_create"
+                    "server_app_deployments_create",
+                    "accounts_read",
+                    "account_read",
+                    "accounts_create",
+                    "accounts_update",
+                    "accounts_delete",
+                    "api_keys_read",
+                    "api_keys_store",
+                    "api_keys_delete",
+                    "ai_agents_read",
+                    "ai_agents_create",
+                    "ai_agents_update",
+                    "ai_usage_read"
                 ],
                 "title": "MetablockPermission"
             },
@@ -14864,7 +15846,7 @@
                         },
                         "type": "array",
                         "title": "Permissions",
-                        "description": "List of permissions for this role"
+                        "description": "List of permissions for this role. The full permission is granted by the owner role only and is not accepted."
                     },
                     "name": {
                         "type": "string",
@@ -16487,6 +17469,24 @@
                 "title": "UpdateOrg",
                 "description": "Fields of an organization which can be changed after creation\n\nThe short name is left out on purpose: it is the slug organizations are\naddressed by. The status is a account lifecycle field, managed by the admin\nAPI rather than by the members of the organization."
             },
+            "UpdateOrgMember": {
+                "properties": {
+                    "roles": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "minItems": 1,
+                        "title": "Roles",
+                        "description": "Names of the roles the member holds after the update. A role the member holds now and is not in the list is taken away."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "roles"
+                ],
+                "title": "UpdateOrgMember"
+            },
             "UpdateRoleNamedPermissions_MetablockPermission_": {
                 "properties": {
                     "description": {
@@ -16502,7 +17502,7 @@
                         },
                         "type": "array",
                         "title": "Permissions",
-                        "description": "List of permissions for this role"
+                        "description": "List of permissions for this role. The full permission is granted by the owner role only and is not accepted."
                     }
                 },
                 "type": "object",

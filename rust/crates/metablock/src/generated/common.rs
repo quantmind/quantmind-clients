@@ -82,7 +82,7 @@ impl Common {
 
     /// Create an organization app
     ///
-    /// Create an app of the Organization with one of its roles. An app is a member which authenticates with its identities only, it cannot log in.
+    /// Create an app of the Organization with one of its roles. An app is a member which authenticates with its identities only, it cannot log in. You must hold every permission the role grants, and only an owner can give the owner role.
     ///
     /// `POST /orgs/{org_id_or_name}/apps`
     pub async fn create_org_app(
@@ -166,7 +166,7 @@ impl Common {
 
     /// Invite someone to join the organization
     ///
-    /// Invite an email address to join the Organization with a set of its roles, and email them the link they accept it by. Inviting an address which already has an invitation renews it: a fresh link is issued and the previous one stops working.
+    /// Invite an email address to join the Organization with a set of its roles, and email them the link they accept it by. Inviting an address which already has an invitation renews it: a fresh link is issued and the previous one stops working. You must hold every permission the role grants, and only an owner can offer the owner role.
     ///
     /// `POST /orgs/{org_id_or_name}/invites`
     pub async fn create_org_invite(
@@ -312,6 +312,31 @@ impl Common {
                     segment(org_id_or_name),
                     segment(app_id),
                     segment(identity_id)
+                ),
+                &[],
+                Body::Empty,
+            )
+            .await?;
+        Ok(())
+    }
+
+    /// Remove an organization member
+    ///
+    /// Remove a member from the Organization, with every role they hold in it. The account of the user is not deleted. You must hold every permission the member has, and the only owner cannot be removed.
+    ///
+    /// `DELETE /orgs/{org_id_or_name}/members/{user_id}`
+    pub async fn delete_org_member(
+        &self,
+        org_id_or_name: impl Display,
+        user_id: impl Display,
+    ) -> Result<()> {
+        self.client
+            .request(
+                Method::DELETE,
+                &format!(
+                    "/orgs/{}/members/{}",
+                    segment(org_id_or_name),
+                    segment(user_id)
                 ),
                 &[],
                 Body::Empty,
@@ -859,6 +884,33 @@ impl Common {
             .request(
                 Method::PATCH,
                 &format!("/orgs/{}", segment(org_id_or_name)),
+                &[],
+                Body::json(body)?,
+            )
+            .await?;
+        response.json()
+    }
+
+    /// Update the roles of an organization member
+    ///
+    /// Replace the roles a member of the Organization holds. You must hold every permission granted by the roles the member has and the roles you give. Only an owner can give or take away the owner role, and an Organization always keeps an owner.
+    ///
+    /// `PATCH /orgs/{org_id_or_name}/members/{user_id}`
+    pub async fn update_org_member(
+        &self,
+        org_id_or_name: impl Display,
+        user_id: impl Display,
+        body: &UpdateOrgMember,
+    ) -> Result<OrgMember> {
+        let response = self
+            .client
+            .request(
+                Method::PATCH,
+                &format!(
+                    "/orgs/{}/members/{}",
+                    segment(org_id_or_name),
+                    segment(user_id)
+                ),
                 &[],
                 Body::json(body)?,
             )

@@ -24,6 +24,13 @@
 - Organizations: the apps of an organization and their identities (`apps`,
   `create_app`, `get_app`, `delete_app`, `app_identities`, `create_app_identity`,
   `delete_app_identity`), and `create_app_token` to run an app on your own machine.
+- Organizations: `update_member`, to replace the roles of a member, and
+  `delete_member`, to remove a member from the organization.
+- AI: `org_usage`, the tokens, requests and cost of the AI models charged to the
+  organization, in total or by user, agent, model, chat session and period, and
+  `org_usage_records`, the usage of each agent run or chat model request.
+- The `MetablockPermission` model has the permissions of organization members,
+  accounts, API keys, AI agents and AI usage.
 - Servers: `metrics`.
 - Spaces: `verification`, the `TXT` record which proves that the organization
   controls the domain of a space, and `verify_domain`, to verify the domain once the

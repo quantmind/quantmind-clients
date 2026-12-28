@@ -243,7 +243,7 @@ qm orgs create-org-role <ORG_ID_OR_NAME> [OPTIONS]
 |---|---|
 | `ORG_ID_OR_NAME` | Organization ID or name |
 | `--description` | Role description |
-| `--permissions` | List of permissions for this role |
+| `--permissions` | List of permissions for this role. The full permission is granted by the owner role only and is not accepted. |
 | **`--name`** | Role name - must be a slug, unique within the organization |
 
 ### delete-org-app
@@ -272,6 +272,19 @@ qm orgs delete-org-app-identity <ORG_ID_OR_NAME> <APP_ID> <IDENTITY_ID>
 | `ORG_ID_OR_NAME` | Organization ID or name |
 | `APP_ID` | ID of the app |
 | `IDENTITY_ID` | ID of the identity |
+
+### delete-org-member
+
+Remove an organization member.
+
+```
+qm orgs delete-org-member <ORG_ID_OR_NAME> <USER_ID>
+```
+
+| Option | Description |
+|---|---|
+| `ORG_ID_OR_NAME` | Organization ID or name |
+| `USER_ID` | User ID of the member |
 
 ### delete-org-role
 
@@ -457,6 +470,20 @@ qm orgs update-org <ORG_ID_OR_NAME> [OPTIONS]
 | `--website` | Website of the organization |
 | `--login-days` | Days a command line login of a member lasts. The shortest among the organizations of the member applies |
 
+### update-org-member
+
+Update the roles of an organization member.
+
+```
+qm orgs update-org-member <ORG_ID_OR_NAME> <USER_ID> [OPTIONS]
+```
+
+| Option | Description |
+|---|---|
+| `ORG_ID_OR_NAME` | Organization ID or name |
+| `USER_ID` | User ID of the member |
+| **`--roles`** | Names of the roles the member holds after the update. A role the member holds now and is not in the list is taken away. |
+
 ### update-org-role
 
 Update an organization role.
@@ -470,7 +497,7 @@ qm orgs update-org-role <ORG_ID_OR_NAME> <ROLE_ID_OR_NAME> [OPTIONS]
 | `ORG_ID_OR_NAME` | Organization ID or name |
 | `ROLE_ID_OR_NAME` | Role ID or name |
 | `--description` | Role description |
-| `--permissions` | List of permissions for this role |
+| `--permissions` | List of permissions for this role. The full permission is granted by the owner role only and is not accepted. |
 
 ### upload-org-logo
 
@@ -551,6 +578,7 @@ qm securities get-securities [OPTIONS]
 | `--asset-class` | Asset classes. One of: unspecified, crypto, forex, commodity, equity, bond, index |
 | `--asset` | Asset codes |
 | `--quote` | Asset codes |
+| `--starts-within-seconds` | Longest time in seconds before the start of a security: it matches when it has started, starts within this time or has no start |
 | `--search` |  |
 | `--cursor` |  |
 | `--limit` | Limit the number of results |
@@ -584,6 +612,7 @@ qm strategies create-strategy [OPTIONS]
 | `--active` | Whether the strategy trades |
 | `--security-filters` | Filters selecting the securities the strategy trades |
 | `--account-ids` | Ids of the accounts of the organization the strategy trades with |
+| `--app-name` | Name of the bot that must run the strategy, such as `poly` |
 
 ### delete-strategy
 
@@ -633,6 +662,7 @@ qm strategies update-strategy <STRATEGY_ID> [OPTIONS]
 | `--active` | Whether the strategy trades |
 | `--security-filters` | Filters selecting the securities the strategy trades, replaced as a whole |
 | `--account-ids` | Ids of the accounts of the organization the strategy trades with |
+| `--app-name` | Name of the bot that must run the strategy, such as `poly` |
 
 ## tickers
 
