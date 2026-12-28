@@ -1,18 +1,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, ClassVar
 
 from typing_extensions import Annotated, Doc
 
 from .components import Cursor, Limit, Manager, Search
-from .schema import AiAgent, AiAgentVersion, AiModel, PublicAiAgent, PublicAiTool
+from .schema import (
+    AiAgent,
+    AiAgentVersion,
+    AiModel,
+    AiUsage,
+    AiUsageGroup,
+    AiUsageInterval,
+    AiUsageRecord,
+    PublicAiAgent,
+    PublicAiTool,
+)
 from .utils import compact_dict
 
 
 @dataclass
 class Ai(Manager):
-    """Manage AI models, tools and agents"""
+    """Manage AI models, tools and agents, and read their usage"""
 
     path: ClassVar[str] = "ai"
 
@@ -110,3 +121,80 @@ class Ai(Manager):
             f"{self.url}/org/agents/{agent_id}/version", json=dict(version=version)
         )
         return AiAgent(**payload)
+
+    async def org_usage(
+        self,
+        *,
+        user_id: Annotated[str | None, Doc("Only the usage of this user")] = None,
+        agent_id: Annotated[str | None, Doc("Only the usage of this agent")] = None,
+        model_id: Annotated[str | None, Doc("Only the usage of this model")] = None,
+        session_id: Annotated[
+            str | None, Doc("Only the usage of this chat session")
+        ] = None,
+        start: Annotated[
+            datetime | None, Doc("Only the usage from this time, included")
+        ] = None,
+        end: Annotated[
+            datetime | None, Doc("Only the usage before this time, excluded")
+        ] = None,
+        group_by: Annotated[
+            list[AiUsageGroup] | None,
+            Doc("Total the usage by these, a single total when empty"),
+        ] = None,
+        interval: Annotated[
+            AiUsageInterval | None,
+            Doc(
+                "Total the usage over periods of this length, "
+                "over the whole time when unspecified"
+            ),
+        ] = None,
+    ) -> list[AiUsage]:
+        """AI usage totals of the organization"""
+        data = await self.cli.get(
+            f"{self.url}/org/usage",
+            params=compact_dict(
+                user_id=user_id,
+                agent_id=agent_id,
+                model_id=model_id,
+                session_id=session_id,
+                start=start.isoformat() if start else None,
+                end=end.isoformat() if end else None,
+                group_by=group_by,
+                interval=interval,
+            ),
+        )
+        return [AiUsage(**u) for u in data]
+
+    async def org_usage_records(
+        self,
+        *,
+        user_id: Annotated[str | None, Doc("Only the usage of this user")] = None,
+        agent_id: Annotated[str | None, Doc("Only the usage of this agent")] = None,
+        model_id: Annotated[str | None, Doc("Only the usage of this model")] = None,
+        session_id: Annotated[
+            str | None, Doc("Only the usage of this chat session")
+        ] = None,
+        start: Annotated[
+            datetime | None, Doc("Only the usage from this time, included")
+        ] = None,
+        end: Annotated[
+            datetime | None, Doc("Only the usage before this time, excluded")
+        ] = None,
+        limit: Limit = None,
+        cursor: Cursor = None,
+    ) -> list[AiUsageRecord]:
+        """List the AI usage of the organization"""
+        data = await self.cli.get(
+            f"{self.url}/org/usage/records",
+            params=compact_dict(
+                user_id=user_id,
+                agent_id=agent_id,
+                model_id=model_id,
+                session_id=session_id,
+                start=start.isoformat() if start else None,
+                end=end.isoformat() if end else None,
+                limit=limit,
+                cursor=cursor,
+            ),
+        )
+        return [AiUsageRecord(**r) for r in data]

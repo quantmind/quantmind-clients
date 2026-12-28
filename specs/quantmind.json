@@ -2140,6 +2140,184 @@
                 }
             }
         },
+        "/orgs/{org_id_or_name}/members/{user_id}": {
+            "patch": {
+                "tags": [
+                    "Orgs"
+                ],
+                "summary": "Update the roles of an organization member",
+                "description": "Replace the roles a member of the Organization holds. You must hold every permission granted by the roles the member has and the roles you give. Only an owner can give or take away the owner role, and an Organization always keeps an owner.",
+                "operationId": "update_org_member",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "User ID of the member",
+                            "title": "User Id"
+                        },
+                        "description": "User ID of the member"
+                    },
+                    {
+                        "name": "org_id_or_name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Organization ID or name",
+                            "title": "Org Id Or Name"
+                        },
+                        "description": "Organization ID or name"
+                    },
+                    {
+                        "name": "x-quantmind-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the quantmind API"
+                        },
+                        "description": "The API key for the quantmind API"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOrgMember"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The member with the new roles",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrgMember"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "User is not a member of organization, does not have valid permissions, or a role grants permissions the user does not hold"
+                    },
+                    "404": {
+                        "description": "Organization or member not found"
+                    },
+                    "409": {
+                        "description": "The member is the only owner, or the account of the member is not active"
+                    },
+                    "422": {
+                        "description": "Invalid parameters, or unknown role"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Orgs"
+                ],
+                "summary": "Remove an organization member",
+                "description": "Remove a member from the Organization, with every role they hold in it. The account of the user is not deleted. You must hold every permission the member has, and the only owner cannot be removed.",
+                "operationId": "delete_org_member",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "user_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "User ID of the member",
+                            "title": "User Id"
+                        },
+                        "description": "User ID of the member"
+                    },
+                    {
+                        "name": "org_id_or_name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Organization ID or name",
+                            "title": "Org Id Or Name"
+                        },
+                        "description": "Organization ID or name"
+                    },
+                    {
+                        "name": "x-quantmind-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the quantmind API"
+                        },
+                        "description": "The API key for the quantmind API"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Member removed"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "User is not a member of organization, does not have valid permissions, or a role grants permissions the user does not hold"
+                    },
+                    "404": {
+                        "description": "Organization or member not found"
+                    },
+                    "409": {
+                        "description": "The member is the only owner"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/orgs/{org_id_or_name}/apps": {
             "get": {
                 "tags": [
@@ -2294,7 +2472,7 @@
                     "Orgs"
                 ],
                 "summary": "Create an organization app",
-                "description": "Create an app of the Organization with one of its roles. An app is a member which authenticates with its identities only, it cannot log in.",
+                "description": "Create an app of the Organization with one of its roles. An app is a member which authenticates with its identities only, it cannot log in. You must hold every permission the role grants, and only an owner can give the owner role.",
                 "operationId": "create_org_app",
                 "security": [
                     {
@@ -3089,7 +3267,7 @@
                     "Orgs"
                 ],
                 "summary": "Create an organization role",
-                "description": "Create a new role for an Organization",
+                "description": "Create a new role for an Organization. You must hold every permission the role grants.",
                 "operationId": "create_org_role",
                 "security": [
                     {
@@ -3257,7 +3435,7 @@
                     "Orgs"
                 ],
                 "summary": "Update an organization role",
-                "description": "Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated.",
+                "description": "Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated. You must hold every permission you add to the role.",
                 "operationId": "update_org_role",
                 "security": [
                     {
@@ -3571,7 +3749,7 @@
                     "Orgs"
                 ],
                 "summary": "Invite someone to join the organization",
-                "description": "Invite an email address to join the Organization with a set of its roles, and email them the link they accept it by. Inviting an address which already has an invitation renews it: a fresh link is issued and the previous one stops working.",
+                "description": "Invite an email address to join the Organization with a set of its roles, and email them the link they accept it by. Inviting an address which already has an invitation renews it: a fresh link is issued and the previous one stops working. You must hold every permission the role grants, and only an owner can offer the owner role.",
                 "operationId": "create_org_invite",
                 "security": [
                     {
@@ -5069,6 +5247,26 @@
                             "title": "Quote"
                         },
                         "description": "Asset codes"
+                    },
+                    {
+                        "name": "starts_within_seconds",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "integer",
+                                    "maximum": 4294967295,
+                                    "minimum": 0
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Longest time in seconds before the start of a security: it matches when it has started, starts within this time or has no start",
+                            "title": "Starts Within Seconds"
+                        },
+                        "description": "Longest time in seconds before the start of a security: it matches when it has started, starts within this time or has no start"
                     },
                     {
                         "name": "search",
@@ -7540,11 +7738,8 @@
                 "type": "string",
                 "enum": [
                     "full_permission",
-                    "strategies_create",
-                    "strategies_read",
-                    "strategies_update",
-                    "strategies_delete",
                     "org_update",
+                    "org_logo_update",
                     "org_members_read",
                     "org_invites_read",
                     "org_invites_create",
@@ -7560,7 +7755,26 @@
                     "org_app_identities_create",
                     "org_app_identities_delete",
                     "org_app_token_create",
-                    "strategies_protocol"
+                    "org_members_update",
+                    "org_members_delete",
+                    "strategies_create",
+                    "strategies_read",
+                    "strategies_update",
+                    "strategies_delete",
+                    "strategies_protocol",
+                    "signals_protocol",
+                    "accounts_read",
+                    "account_read",
+                    "accounts_create",
+                    "accounts_update",
+                    "accounts_delete",
+                    "api_keys_read",
+                    "api_keys_store",
+                    "api_keys_delete",
+                    "ai_agents_read",
+                    "ai_agents_create",
+                    "ai_agents_update",
+                    "ai_usage_read"
                 ],
                 "title": "QuantmindPermission"
             },
@@ -7579,7 +7793,7 @@
                         },
                         "type": "array",
                         "title": "Permissions",
-                        "description": "List of permissions for this role"
+                        "description": "List of permissions for this role. The full permission is granted by the owner role only and is not accepted."
                     },
                     "name": {
                         "type": "string",
@@ -8050,6 +8264,24 @@
                 "title": "UpdateOrg",
                 "description": "Fields of an organization which can be changed after creation\n\nThe short name is left out on purpose: it is the slug organizations are\naddressed by. The status is a account lifecycle field, managed by the admin\nAPI rather than by the members of the organization."
             },
+            "UpdateOrgMember": {
+                "properties": {
+                    "roles": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "minItems": 1,
+                        "title": "Roles",
+                        "description": "Names of the roles the member holds after the update. A role the member holds now and is not in the list is taken away."
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "roles"
+                ],
+                "title": "UpdateOrgMember"
+            },
             "UpdateRoleNamedPermissions_QuantmindPermission_": {
                 "properties": {
                     "description": {
@@ -8065,7 +8297,7 @@
                         },
                         "type": "array",
                         "title": "Permissions",
-                        "description": "List of permissions for this role"
+                        "description": "List of permissions for this role. The full permission is granted by the owner role only and is not accepted."
                     }
                 },
                 "type": "object",
@@ -8771,6 +9003,12 @@
                                 "polymarket"
                             ]
                         }
+                    },
+                    "starts_within_seconds": {
+                        "type": "integer",
+                        "format": "uint32",
+                        "description": "The longest time in seconds before the start of the securities\n\nA security matches when it has started, starts within this time, or has no start.\nWith 0, only the securities which have started or have no start match.",
+                        "default": null
                     }
                 }
             },
@@ -8837,6 +9075,10 @@
                             "type": "integer",
                             "format": "uint32"
                         }
+                    },
+                    "app_name": {
+                        "type": "string",
+                        "description": "Name of the bot that must run the strategy, such as `poly`\n\nAny bot can run the strategy when it is null."
                     }
                 }
             },
@@ -8887,6 +9129,12 @@
                             "type": "integer",
                             "format": "uint32"
                         }
+                    },
+                    "app_name": {
+                        "type": "string",
+                        "description": "Name of the bot that must run the strategy, such as `poly`\n\nAny bot can run the strategy when it is left out.",
+                        "maxLength": 128,
+                        "minLength": 1
                     }
                 }
             },
@@ -9016,6 +9264,12 @@
                             "type": "integer",
                             "format": "uint32"
                         }
+                    },
+                    "app_name": {
+                        "type": "string",
+                        "description": "Name of the bot that must run the strategy, such as `poly`\n\nNull lets any bot run the strategy.",
+                        "maxLength": 128,
+                        "minLength": 1
                     }
                 }
             }
@@ -9044,7 +9298,7 @@
         },
         {
             "name": "Strategies",
-            "description": "A strategy is a trading algorithm configured for an organization: its type and parameters, the securities it trades, the accounts it trades with and whether it is active. Strategies belong to the organization the request acts within, and their names are unique in that organization.\n\nThe type of a strategy is given by `strategy_type` in its `params`, either `grid` or `composite`, and the rest of `params` depends on that type.\n\nA strategy keeps every change as a new version. Reading a strategy returns its current version, or the version given by `version`, and `timestamp` says when that version was created.\n\nAn `active` strategy trades. `security_filters` selects the securities it can trade: a security matches a filter when it matches every field the filter gives, and it matches the strategy when it matches any of its filters. A filter with `ids` pins the exact securities. `account_ids` lists the accounts it trades with, which must belong to the organization.\n"
+            "description": "A strategy is a trading algorithm configured for an organization: its type and parameters, the securities it trades, the accounts it trades with and whether it is active. Strategies belong to the organization the request acts within, and their names are unique in that organization.\n\nThe type of a strategy is given by `strategy_type` in its `params`, either `grid` or `composite`, and the rest of `params` depends on that type.\n\nA strategy keeps every change as a new version. Reading a strategy returns its current version, or the version given by `version`, and `timestamp` says when that version was created.\n\nAn `active` strategy trades. `security_filters` selects the securities it can trade: a security matches a filter when it matches every field the filter gives, and it matches the strategy when it matches any of its filters. A filter with `ids` pins the exact securities. A filter with `starts_within_seconds` matches the securities which have started, start within that number of seconds, or have no start. `account_ids` lists the accounts it trades with, which must belong to the organization. `app_name` optionally names the bot that must run the strategy, and no other bot runs it, even when that bot is not connected. Any bot that supports its type can run a strategy with no `app_name`.\n"
         },
         {
             "name": "Securities",

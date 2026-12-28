@@ -63,6 +63,19 @@ class Orgs(Manager):
         )
         return [OrgMember(**m) for m in data]
 
+    async def update_member(
+        self, org_id_or_name: str, user_id: str, **data: Any
+    ) -> OrgMember:
+        """Update the roles of an organization member"""
+        payload = await self.cli.patch(
+            f"{self.url}/{org_id_or_name}/members/{user_id}", json=data
+        )
+        return OrgMember(**payload)
+
+    async def delete_member(self, org_id_or_name: str, user_id: str) -> None:
+        """Remove an organization member"""
+        await self.cli.delete(f"{self.url}/{org_id_or_name}/members/{user_id}")
+
     async def apps(
         self,
         org_id_or_name: str,

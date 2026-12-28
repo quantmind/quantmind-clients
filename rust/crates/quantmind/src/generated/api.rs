@@ -36,7 +36,7 @@ impl Quantmind {
 
     /// Create an organization role
     ///
-    /// Create a new role for an Organization
+    /// Create a new role for an Organization. You must hold every permission the role grants.
     ///
     /// `POST /orgs/{org_id_or_name}/roles`
     pub async fn create_org_role(
@@ -399,7 +399,7 @@ impl Quantmind {
 
     /// Update an organization role
     ///
-    /// Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated.
+    /// Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated. You must hold every permission you add to the role.
     ///
     /// `PATCH /orgs/{org_id_or_name}/roles/{role_id_or_name}`
     pub async fn update_org_role(

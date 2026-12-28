@@ -278,7 +278,7 @@ impl Metablock {
 
     /// Create an organization role
     ///
-    /// Create a new role for an Organization
+    /// Create a new role for an Organization. You must hold every permission the role grants.
     ///
     /// `POST /orgs/{org_id_or_name}/roles`
     pub async fn create_org_role(
@@ -983,6 +983,40 @@ impl Metablock {
             )
             .await?;
         response.json()
+    }
+
+    /// AI usage totals of an organization
+    ///
+    /// Total the tokens, requests and cost of the AI models charged to the organization, optionally by user, agent, model or chat session, and over hours, days or months. A total is per currency
+    ///
+    /// `GET /ai/org/usage`
+    pub async fn get_org_usage(&self, query: &GetOrgUsageQuery) -> Result<Vec<AiUsage>> {
+        let response = self
+            .client
+            .request(Method::GET, "/ai/org/usage", &query.pairs(), Body::Empty)
+            .await?;
+        response.json()
+    }
+
+    /// List the AI usage of an organization
+    ///
+    /// Retrieve the usage of the AI models charged to the organization, one record per agent run or chat model request, newest first, with its cost
+    ///
+    /// `GET /ai/org/usage/records`
+    pub async fn get_org_usage_records(
+        &self,
+        query: &GetOrgUsageRecordsQuery,
+    ) -> Result<Page<AiUsageRecord>> {
+        let response = self
+            .client
+            .request(
+                Method::GET,
+                "/ai/org/usage/records",
+                &query.pairs(),
+                Body::Empty,
+            )
+            .await?;
+        response.page()
     }
 
     /// Get a Peering
@@ -1753,7 +1787,7 @@ impl Metablock {
 
     /// Update an organization role
     ///
-    /// Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated.
+    /// Update the description and the permissions of a role. The role name cannot be changed, and the owner role cannot be updated. You must hold every permission you add to the role.
     ///
     /// `PATCH /orgs/{org_id_or_name}/roles/{role_id_or_name}`
     pub async fn update_org_role(

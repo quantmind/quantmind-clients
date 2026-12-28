@@ -8,7 +8,7 @@ pub use metablock::models::{
     CreateOrgInvite, GetAccountsQuery, GetCountriesQuery, GetOrgAppsQuery, GetOrgInvitesQuery,
     GetOrgMembersQuery, GetProvidersQuery, IdentityProvider, IdentityToken, InviteStatus, JWT,
     LoginApproval, LoginCode, LoginCodeExchange, Org, OrgApp, OrgInvite, OrgMember, Provider,
-    ProviderKind, Session, UpdateOrg, User, UserProfileUpdate,
+    ProviderKind, Session, UpdateOrg, UpdateOrgMember, User, UserProfileUpdate,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
@@ -871,16 +871,10 @@ impl std::fmt::Display for QuantflowOptionType {
 pub enum QuantmindPermission {
     #[serde(rename = "full_permission")]
     FullPermission,
-    #[serde(rename = "strategies_create")]
-    StrategiesCreate,
-    #[serde(rename = "strategies_read")]
-    StrategiesRead,
-    #[serde(rename = "strategies_update")]
-    StrategiesUpdate,
-    #[serde(rename = "strategies_delete")]
-    StrategiesDelete,
     #[serde(rename = "org_update")]
     OrgUpdate,
+    #[serde(rename = "org_logo_update")]
+    OrgLogoUpdate,
     #[serde(rename = "org_members_read")]
     OrgMembersRead,
     #[serde(rename = "org_invites_read")]
@@ -911,8 +905,46 @@ pub enum QuantmindPermission {
     OrgAppIdentitiesDelete,
     #[serde(rename = "org_app_token_create")]
     OrgAppTokenCreate,
+    #[serde(rename = "org_members_update")]
+    OrgMembersUpdate,
+    #[serde(rename = "org_members_delete")]
+    OrgMembersDelete,
+    #[serde(rename = "strategies_create")]
+    StrategiesCreate,
+    #[serde(rename = "strategies_read")]
+    StrategiesRead,
+    #[serde(rename = "strategies_update")]
+    StrategiesUpdate,
+    #[serde(rename = "strategies_delete")]
+    StrategiesDelete,
     #[serde(rename = "strategies_protocol")]
     StrategiesProtocol,
+    #[serde(rename = "signals_protocol")]
+    SignalsProtocol,
+    #[serde(rename = "accounts_read")]
+    AccountsRead,
+    #[serde(rename = "account_read")]
+    AccountRead,
+    #[serde(rename = "accounts_create")]
+    AccountsCreate,
+    #[serde(rename = "accounts_update")]
+    AccountsUpdate,
+    #[serde(rename = "accounts_delete")]
+    AccountsDelete,
+    #[serde(rename = "api_keys_read")]
+    ApiKeysRead,
+    #[serde(rename = "api_keys_store")]
+    ApiKeysStore,
+    #[serde(rename = "api_keys_delete")]
+    ApiKeysDelete,
+    #[serde(rename = "ai_agents_read")]
+    AiAgentsRead,
+    #[serde(rename = "ai_agents_create")]
+    AiAgentsCreate,
+    #[serde(rename = "ai_agents_update")]
+    AiAgentsUpdate,
+    #[serde(rename = "ai_usage_read")]
+    AiUsageRead,
     /// A value this version of the client does not know
     #[serde(untagged)]
     Other(String),
@@ -923,11 +955,8 @@ impl QuantmindPermission {
     pub fn as_str(&self) -> &str {
         match self {
             Self::FullPermission => "full_permission",
-            Self::StrategiesCreate => "strategies_create",
-            Self::StrategiesRead => "strategies_read",
-            Self::StrategiesUpdate => "strategies_update",
-            Self::StrategiesDelete => "strategies_delete",
             Self::OrgUpdate => "org_update",
+            Self::OrgLogoUpdate => "org_logo_update",
             Self::OrgMembersRead => "org_members_read",
             Self::OrgInvitesRead => "org_invites_read",
             Self::OrgInvitesCreate => "org_invites_create",
@@ -943,7 +972,26 @@ impl QuantmindPermission {
             Self::OrgAppIdentitiesCreate => "org_app_identities_create",
             Self::OrgAppIdentitiesDelete => "org_app_identities_delete",
             Self::OrgAppTokenCreate => "org_app_token_create",
+            Self::OrgMembersUpdate => "org_members_update",
+            Self::OrgMembersDelete => "org_members_delete",
+            Self::StrategiesCreate => "strategies_create",
+            Self::StrategiesRead => "strategies_read",
+            Self::StrategiesUpdate => "strategies_update",
+            Self::StrategiesDelete => "strategies_delete",
             Self::StrategiesProtocol => "strategies_protocol",
+            Self::SignalsProtocol => "signals_protocol",
+            Self::AccountsRead => "accounts_read",
+            Self::AccountRead => "account_read",
+            Self::AccountsCreate => "accounts_create",
+            Self::AccountsUpdate => "accounts_update",
+            Self::AccountsDelete => "accounts_delete",
+            Self::ApiKeysRead => "api_keys_read",
+            Self::ApiKeysStore => "api_keys_store",
+            Self::ApiKeysDelete => "api_keys_delete",
+            Self::AiAgentsRead => "ai_agents_read",
+            Self::AiAgentsCreate => "ai_agents_create",
+            Self::AiAgentsUpdate => "ai_agents_update",
+            Self::AiUsageRead => "ai_usage_read",
             Self::Other(value) => value,
         }
     }
@@ -953,11 +1001,8 @@ impl From<&str> for QuantmindPermission {
     fn from(value: &str) -> Self {
         match value {
             "full_permission" => Self::FullPermission,
-            "strategies_create" => Self::StrategiesCreate,
-            "strategies_read" => Self::StrategiesRead,
-            "strategies_update" => Self::StrategiesUpdate,
-            "strategies_delete" => Self::StrategiesDelete,
             "org_update" => Self::OrgUpdate,
+            "org_logo_update" => Self::OrgLogoUpdate,
             "org_members_read" => Self::OrgMembersRead,
             "org_invites_read" => Self::OrgInvitesRead,
             "org_invites_create" => Self::OrgInvitesCreate,
@@ -973,7 +1018,26 @@ impl From<&str> for QuantmindPermission {
             "org_app_identities_create" => Self::OrgAppIdentitiesCreate,
             "org_app_identities_delete" => Self::OrgAppIdentitiesDelete,
             "org_app_token_create" => Self::OrgAppTokenCreate,
+            "org_members_update" => Self::OrgMembersUpdate,
+            "org_members_delete" => Self::OrgMembersDelete,
+            "strategies_create" => Self::StrategiesCreate,
+            "strategies_read" => Self::StrategiesRead,
+            "strategies_update" => Self::StrategiesUpdate,
+            "strategies_delete" => Self::StrategiesDelete,
             "strategies_protocol" => Self::StrategiesProtocol,
+            "signals_protocol" => Self::SignalsProtocol,
+            "accounts_read" => Self::AccountsRead,
+            "account_read" => Self::AccountRead,
+            "accounts_create" => Self::AccountsCreate,
+            "accounts_update" => Self::AccountsUpdate,
+            "accounts_delete" => Self::AccountsDelete,
+            "api_keys_read" => Self::ApiKeysRead,
+            "api_keys_store" => Self::ApiKeysStore,
+            "api_keys_delete" => Self::ApiKeysDelete,
+            "ai_agents_read" => Self::AiAgentsRead,
+            "ai_agents_create" => Self::AiAgentsCreate,
+            "ai_agents_update" => Self::AiAgentsUpdate,
+            "ai_usage_read" => Self::AiUsageRead,
             _ => Self::Other(value.to_string()),
         }
     }
@@ -991,7 +1055,7 @@ pub struct Role {
     /// Role description
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permissions: Option<Vec<QuantmindPermission>>,
     /// Role name - must be a slug, unique within the organization
@@ -1014,7 +1078,7 @@ impl Role {
         self
     }
 
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     pub fn permissions(mut self, permissions: Vec<QuantmindPermission>) -> Self {
         self.permissions = Some(permissions);
         self
@@ -1207,6 +1271,12 @@ pub struct SecurityFilter {
     pub security_types: Vec<String>,
     /// The exchanges of the securities
     pub exchange: Vec<String>,
+    /// The longest time in seconds before the start of the securities
+    ///
+    /// A security matches when it has started, starts within this time, or has no start.
+    /// With 0, only the securities which have started or have no start match.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starts_within_seconds: Option<u32>,
 }
 
 impl SecurityFilter {
@@ -1225,12 +1295,22 @@ impl SecurityFilter {
             quote: quote,
             security_types: security_types,
             exchange: exchange,
+            starts_within_seconds: None,
         }
     }
 
     /// Whether the securities are tradable
     pub fn tradable(mut self, tradable: bool) -> Self {
         self.tradable = Some(tradable);
+        self
+    }
+
+    /// The longest time in seconds before the start of the securities
+    ///
+    /// A security matches when it has started, starts within this time, or has no start.
+    /// With 0, only the securities which have started or have no start match.
+    pub fn starts_within_seconds(mut self, starts_within_seconds: u32) -> Self {
+        self.starts_within_seconds = Some(starts_within_seconds);
         self
     }
 }
@@ -1362,6 +1442,11 @@ pub struct Strategy {
     pub security_filters: Vec<SecurityFilter>,
     /// Ids of the accounts of the organization the strategy trades with
     pub account_ids: Vec<u32>,
+    /// Name of the bot that must run the strategy, such as `poly`
+    ///
+    /// Any bot can run the strategy when it is null.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app_name: Option<String>,
 }
 
 /// A new trading strategy
@@ -1383,6 +1468,11 @@ pub struct StrategyCreate {
     /// Ids of the accounts of the organization the strategy trades with
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account_ids: Option<Vec<u32>>,
+    /// Name of the bot that must run the strategy, such as `poly`
+    ///
+    /// Any bot can run the strategy when it is left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app_name: Option<String>,
 }
 
 impl StrategyCreate {
@@ -1394,6 +1484,7 @@ impl StrategyCreate {
             active: None,
             security_filters: None,
             account_ids: None,
+            app_name: None,
         }
     }
 
@@ -1414,6 +1505,14 @@ impl StrategyCreate {
     /// Ids of the accounts of the organization the strategy trades with
     pub fn account_ids(mut self, account_ids: Vec<u32>) -> Self {
         self.account_ids = Some(account_ids);
+        self
+    }
+
+    /// Name of the bot that must run the strategy, such as `poly`
+    ///
+    /// Any bot can run the strategy when it is left out.
+    pub fn app_name(mut self, app_name: impl Into<String>) -> Self {
+        self.app_name = Some(app_name.into());
         self
     }
 }
@@ -1453,6 +1552,11 @@ pub struct StrategyUpdate {
     /// Ids of the accounts of the organization the strategy trades with
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub account_ids: Option<Vec<u32>>,
+    /// Name of the bot that must run the strategy, such as `poly`
+    ///
+    /// Null lets any bot run the strategy.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app_name: Option<String>,
 }
 
 impl StrategyUpdate {
@@ -1463,6 +1567,7 @@ impl StrategyUpdate {
             active: None,
             security_filters: None,
             account_ids: None,
+            app_name: None,
         }
     }
 
@@ -1488,6 +1593,14 @@ impl StrategyUpdate {
     /// Ids of the accounts of the organization the strategy trades with
     pub fn account_ids(mut self, account_ids: Vec<u32>) -> Self {
         self.account_ids = Some(account_ids);
+        self
+    }
+
+    /// Name of the bot that must run the strategy, such as `poly`
+    ///
+    /// Null lets any bot run the strategy.
+    pub fn app_name(mut self, app_name: impl Into<String>) -> Self {
+        self.app_name = Some(app_name.into());
         self
     }
 }
@@ -1582,7 +1695,7 @@ pub struct UpdateRole {
     /// Role description
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permissions: Option<Vec<QuantmindPermission>>,
 }
@@ -1602,7 +1715,7 @@ impl UpdateRole {
         self
     }
 
-    /// List of permissions for this role
+    /// List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     pub fn permissions(mut self, permissions: Vec<QuantmindPermission>) -> Self {
         self.permissions = Some(permissions);
         self
@@ -1931,6 +2044,8 @@ pub struct GetSecuritiesQuery {
     pub asset: Option<Vec<String>>,
     /// Asset codes
     pub quote: Option<Vec<String>>,
+    /// Longest time in seconds before the start of a security: it matches when it has started, starts within this time or has no start
+    pub starts_within_seconds: Option<i64>,
     pub search: Option<String>,
     pub cursor: Option<String>,
     /// Limit the number of results
@@ -1951,6 +2066,7 @@ impl GetSecuritiesQuery {
             asset_class: None,
             asset: None,
             quote: None,
+            starts_within_seconds: None,
             search: None,
             cursor: None,
             limit: None,
@@ -2017,6 +2133,12 @@ impl GetSecuritiesQuery {
         self
     }
 
+    /// Longest time in seconds before the start of a security: it matches when it has started, starts within this time or has no start
+    pub fn starts_within_seconds(mut self, starts_within_seconds: i64) -> Self {
+        self.starts_within_seconds = Some(starts_within_seconds);
+        self
+    }
+
     /// Set `search`
     pub fn search(mut self, search: impl Into<String>) -> Self {
         self.search = Some(search.into());
@@ -2080,6 +2202,9 @@ impl GetSecuritiesQuery {
             for value in value {
                 pairs.push(("quote", value.to_string()));
             }
+        }
+        if let Some(value) = &self.starts_within_seconds {
+            pairs.push(("starts_within_seconds", value.to_string()));
         }
         if let Some(value) = &self.search {
             pairs.push(("search", value.to_string()));

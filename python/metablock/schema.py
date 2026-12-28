@@ -225,6 +225,229 @@ class AiToolName(StrEnum):
     run_python = "run_python"
 
 
+class AiUsage(BaseModel):
+    """
+    Usage totalled by the groups and the period asked for
+
+    A group not asked for is none.
+    """
+
+    model_config = ConfigDict(
+        regex_engine="python-re",
+    )
+    requests: int = Field(..., title="Requests")
+    """
+    Requests sent
+    """
+    input_tokens: int = Field(..., title="Input Tokens")
+    """
+    Input tokens, without the ones read from or written to cache
+    """
+    output_tokens: int = Field(..., title="Output Tokens")
+    """
+    Output tokens
+    """
+    cache_read_tokens: int = Field(..., title="Cache Read Tokens")
+    """
+    Input tokens read from cache
+    """
+    cache_write_tokens: int = Field(..., title="Cache Write Tokens")
+    """
+    Input tokens written to cache for 5 minutes
+    """
+    cache_write_1h_tokens: int = Field(..., title="Cache Write 1H Tokens")
+    """
+    Input tokens written to cache for 1 hour
+    """
+    long_context_input_tokens: int = Field(..., title="Long Context Input Tokens")
+    """
+    Input tokens of the long context requests, without the ones read from or written to cache
+    """
+    long_context_output_tokens: int = Field(..., title="Long Context Output Tokens")
+    """
+    Output tokens of the long context requests
+    """
+    long_context_cache_read_tokens: int = Field(
+        ..., title="Long Context Cache Read Tokens"
+    )
+    """
+    Input tokens of the long context requests read from cache
+    """
+    long_context_cache_write_tokens: int = Field(
+        ..., title="Long Context Cache Write Tokens"
+    )
+    """
+    Input tokens of the long context requests written to cache for 5 minutes
+    """
+    duration_ms: int | None = Field(None, title="Duration Ms")
+    """
+    Milliseconds the runs took, none when unknown
+    """
+    currency: str = Field(..., title="Currency")
+    """
+    ISO 4217 code of the currency of the cost
+    """
+    cost: str = Field(..., pattern="^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$", title="Cost")
+    """
+    Cost of the tokens at the prices they were charged at
+    """
+    period: AwareDatetime | None = Field(None, title="Period")
+    """
+    Start of the period, none when no interval is asked for
+    """
+    space_id: str | None = Field(None, title="Space Id")
+    """
+    Space of the organization charged
+    """
+    org_id: str | None = Field(None, title="Org Id")
+    """
+    Organization charged
+    """
+    user_id: str | None = Field(None, title="User Id")
+    """
+    User who asked
+    """
+    agent_id: str | None = Field(None, title="Agent Id")
+    """
+    Agent the model ran for
+    """
+    model_id: str | None = Field(None, title="Model Id")
+    """
+    Model used
+    """
+    session_id: str | None = Field(None, title="Session Id")
+    """
+    Chat session the model ran for
+    """
+
+
+class AiUsageGroup(StrEnum):
+    """
+    What the usage is totalled by
+    """
+
+    unspecified = "unspecified"
+    org = "org"
+    user = "user"
+    agent = "agent"
+    model = "model"
+    session = "session"
+    space = "space"
+
+
+class AiUsageInterval(StrEnum):
+    """
+    Length of the time periods the usage is totalled over
+    """
+
+    unspecified = "unspecified"
+    hour = "hour"
+    day = "day"
+    month = "month"
+
+
+class AiUsageRecord(BaseModel):
+    """
+    The token usage and cost of one backend agent run or one chat model request
+    """
+
+    model_config = ConfigDict(
+        regex_engine="python-re",
+    )
+    requests: int = Field(..., title="Requests")
+    """
+    Requests sent
+    """
+    input_tokens: int = Field(..., title="Input Tokens")
+    """
+    Input tokens, without the ones read from or written to cache
+    """
+    output_tokens: int = Field(..., title="Output Tokens")
+    """
+    Output tokens
+    """
+    cache_read_tokens: int = Field(..., title="Cache Read Tokens")
+    """
+    Input tokens read from cache
+    """
+    cache_write_tokens: int = Field(..., title="Cache Write Tokens")
+    """
+    Input tokens written to cache for 5 minutes
+    """
+    cache_write_1h_tokens: int = Field(..., title="Cache Write 1H Tokens")
+    """
+    Input tokens written to cache for 1 hour
+    """
+    long_context_input_tokens: int = Field(..., title="Long Context Input Tokens")
+    """
+    Input tokens of the long context requests, without the ones read from or written to cache
+    """
+    long_context_output_tokens: int = Field(..., title="Long Context Output Tokens")
+    """
+    Output tokens of the long context requests
+    """
+    long_context_cache_read_tokens: int = Field(
+        ..., title="Long Context Cache Read Tokens"
+    )
+    """
+    Input tokens of the long context requests read from cache
+    """
+    long_context_cache_write_tokens: int = Field(
+        ..., title="Long Context Cache Write Tokens"
+    )
+    """
+    Input tokens of the long context requests written to cache for 5 minutes
+    """
+    duration_ms: int | None = Field(None, title="Duration Ms")
+    """
+    Milliseconds the runs took, none when unknown
+    """
+    currency: str = Field(..., title="Currency")
+    """
+    ISO 4217 code of the currency of the cost
+    """
+    cost: str = Field(..., pattern="^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$", title="Cost")
+    """
+    Cost of the tokens at the prices they were charged at
+    """
+    id: int = Field(..., title="Id")
+    """
+    Usage unique ID
+    """
+    space_id: str = Field(..., title="Space Id")
+    """
+    Space of the organization charged
+    """
+    org_id: str = Field(..., title="Org Id")
+    """
+    Organization charged
+    """
+    user_id: str | None = Field(None, title="User Id")
+    """
+    User who asked, none for backend tasks
+    """
+    agent_id: str = Field(..., title="Agent Id")
+    """
+    Agent the model ran for
+    """
+    model_id: str = Field(..., title="Model Id")
+    """
+    Model used
+    """
+    price_version: int = Field(..., title="Price Version")
+    """
+    Version of the model prices charged
+    """
+    session_id: str | None = Field(None, title="Session Id")
+    """
+    Chat session the model ran for, none for backend tasks
+    """
+    created: AwareDatetime = Field(..., title="Created")
+    """
+    When the model was called
+    """
+
+
 class ApiKey(BaseModel):
     """
     Credentials of an account, an account can have several
@@ -1038,6 +1261,8 @@ class MetablockPermission(StrEnum):
     org_app_identities_create = "org_app_identities_create"
     org_app_identities_delete = "org_app_identities_delete"
     org_app_token_create = "org_app_token_create"
+    org_members_update = "org_members_update"
+    org_members_delete = "org_members_delete"
     space_create = "space_create"
     space_read = "space_read"
     space_update = "space_update"
@@ -1057,6 +1282,18 @@ class MetablockPermission(StrEnum):
     server_apps_read = "server_apps_read"
     server_apps_update = "server_apps_update"
     server_app_deployments_create = "server_app_deployments_create"
+    accounts_read = "accounts_read"
+    account_read = "account_read"
+    accounts_create = "accounts_create"
+    accounts_update = "accounts_update"
+    accounts_delete = "accounts_delete"
+    api_keys_read = "api_keys_read"
+    api_keys_store = "api_keys_store"
+    api_keys_delete = "api_keys_delete"
+    ai_agents_read = "ai_agents_read"
+    ai_agents_create = "ai_agents_create"
+    ai_agents_update = "ai_agents_update"
+    ai_usage_read = "ai_usage_read"
 
 
 class CacheRead(RootModel[str]):
@@ -1583,7 +1820,7 @@ class RoleNamedPermissionsMetablockPermission(BaseModel):
     """
     permissions: list[MetablockPermission] | None = Field(None, title="Permissions")
     """
-    List of permissions for this role
+    List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     """
     name: str = Field(..., max_length=32, title="Name")
     """
@@ -2225,6 +2462,13 @@ class UpdateOrg(BaseModel):
     """
 
 
+class UpdateOrgMember(BaseModel):
+    roles: list[str] = Field(..., min_length=1, title="Roles")
+    """
+    Names of the roles the member holds after the update. A role the member holds now and is not in the list is taken away.
+    """
+
+
 class UpdateRoleNamedPermissionsMetablockPermission(BaseModel):
     description: str | None = Field("", max_length=256, title="Description")
     """
@@ -2232,7 +2476,7 @@ class UpdateRoleNamedPermissionsMetablockPermission(BaseModel):
     """
     permissions: list[MetablockPermission] | None = Field(None, title="Permissions")
     """
-    List of permissions for this role
+    List of permissions for this role. The full permission is granted by the owner role only and is not accepted.
     """
 
 
