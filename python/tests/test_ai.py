@@ -37,6 +37,11 @@ async def test_get_agent(cli: Metablock) -> None:
     assert agent.id == agents[0].id
 
 
+async def test_chat_sessions(cli: Metablock) -> None:
+    sessions = await cli.ai.chat_sessions(limit=10)
+    assert isinstance(sessions, list)
+
+
 async def test_list_org_agents(cli: Metablock) -> None:
     agents = await cli.ai.org_agents()
     assert isinstance(agents, list)

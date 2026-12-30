@@ -212,6 +212,49 @@ class MaxOutputTokens(RootModel[int]):
     """
 
 
+class AiSessionSummary(BaseModel):
+    """
+    A chat session in the list of the chat sessions of a user
+    """
+
+    id: str = Field(..., title="Id")
+    """
+    Chat session unique ID
+    """
+    org_id: str = Field(..., title="Org Id")
+    """
+    ID of the organization charged for the usage of the chat session
+    """
+    user_id: str = Field(..., title="User Id")
+    """
+    ID of the user who started the chat session
+    """
+    agent_id: str = Field(..., title="Agent Id")
+    """
+    ID of the agent that replies in the chat session
+    """
+    agent_version: int = Field(..., title="Agent Version")
+    """
+    Version number of the agent used by the chat session, 1 or greater. It is set when the session starts and never changes
+    """
+    model_id: str = Field(..., title="Model Id")
+    """
+    ID of the AI model used by the next turn, as in `ai_models`: the model of the agent version, unless the user chose another one
+    """
+    created: AwareDatetime = Field(..., title="Created")
+    """
+    Time at which the chat session started, ISO 8601 with time zone
+    """
+    updated: AwareDatetime = Field(..., title="Updated")
+    """
+    Time at which the last message was added to the chat session, ISO 8601 with time zone
+    """
+    first_message: str = Field(..., title="First Message")
+    """
+    First 1000 characters of the first message the user sent in the chat session, empty when the session has no message
+    """
+
+
 class AiToolName(StrEnum):
     """
     A tool agents can call, by the name the websocket server registers it as
@@ -483,6 +526,43 @@ class ApiKeyUpdate(BaseModel):
     demo: bool | None = Field(False, title="Demo")
     """
     Key of a demo account if true
+    """
+
+
+class Count(RootModel[int]):
+    root: int = Field(..., gt=0, title="Count")
+    """
+    Requests allowed in the time window
+    """
+
+
+class TimeWindow(RootModel[int]):
+    root: int = Field(..., gt=0, title="Time Window")
+    """
+    Length of the time window of `count`, in seconds, 60 by default
+    """
+
+
+class WindowType(StrEnum):
+    """
+    How the time window moves
+    """
+
+    fixed = "fixed"
+    sliding = "sliding"
+
+
+class Group(RootModel[str]):
+    root: str = Field(..., max_length=64, pattern="^[a-z0-9-]+$", title="Group")
+    """
+    The routes of a space with the same group and the same limit share one count. By default a route has a count of its own
+    """
+
+
+class RejectedMsg(RootModel[str]):
+    root: str = Field(..., min_length=1, title="Rejected Msg")
+    """
+    Error message of a request over the limit
     """
 
 
@@ -1202,6 +1282,36 @@ class KeyAuthPlugin(BaseModel):
     config: KeyAuthConfig
     """
     Where the API key is read from
+    """
+
+
+class HeaderPrefix(RootModel[str]):
+    root: str = Field(..., pattern="^[A-Za-z0-9-]+$", title="Header Prefix")
+    """
+    Name of the limit in the response headers, such as `burst` for `X-burst-RateLimit-Limit`. By default its position, from 1
+    """
+
+
+class LimitRule(BaseModel):
+    """
+    A number of requests in a time window
+    """
+
+    count: int = Field(..., gt=0, title="Count")
+    """
+    Requests allowed in the time window
+    """
+    time_window: int | None = Field(60, gt=0, title="Time Window")
+    """
+    Length of the time window, in seconds
+    """
+    key: str | None = Field(None, title="Key")
+    """
+    What the requests are counted by, as text with gateway variables, such as `$http_x_tenant` or `$remote_addr $host`. By default the user, or the IP address of a request without a user
+    """
+    header_prefix: HeaderPrefix | None = Field(None, title="Header Prefix")
+    """
+    Name of the limit in the response headers, such as `burst` for `X-burst-RateLimit-Limit`. By default its position, from 1
     """
 
 
@@ -2751,6 +2861,60 @@ class AiModelSummary(BaseModel):
     """
 
 
+class ApiLimitConfig(BaseModel):
+    """
+    One limit, or several in `rules`
+    """
+
+    count: Count | None = Field(None, title="Count")
+    """
+    Requests allowed in the time window
+    """
+    time_window: TimeWindow | None = Field(None, title="Time Window")
+    """
+    Length of the time window of `count`, in seconds, 60 by default
+    """
+    key: str | None = Field(None, title="Key")
+    """
+    What the requests of `count` are counted by, as in a rule
+    """
+    rules: list[LimitRule] | None = Field(None, title="Rules")
+    """
+    Several limits, all applied, in place of `count`
+    """
+    window_type: WindowType | None = Field(WindowType.fixed, title="Window Type")
+    """
+    How the time window moves
+    """
+    group: Group | None = Field(None, title="Group")
+    """
+    The routes of a space with the same group and the same limit share one count. By default a route has a count of its own
+    """
+    rejected_code: int | None = Field(429, ge=400, le=599, title="Rejected Code")
+    """
+    HTTP status code of a request over the limit
+    """
+    rejected_msg: RejectedMsg | None = Field(None, title="Rejected Msg")
+    """
+    Error message of a request over the limit
+    """
+
+
+class ApiLimitPlugin(BaseModel):
+    """
+    The route limits the requests, in place of the default limit
+
+    A caller is a user, or an IP address when the request has no user. The
+    requests are counted by caller unless a limit has a key.
+    """
+
+    name: Literal["api-limit"] = Field("api-limit", title="Name")
+    config: ApiLimitConfig
+    """
+    The limits of the route
+    """
+
+
 class AppDeployment(BaseModel):
     id: str = Field(..., title="Id")
     """
@@ -3110,12 +3274,22 @@ class Provider(BaseModel):
 
 class Plugins(
     RootModel[
-        KeyAuthPlugin | JwtPlugin | AclPlugin | RedirectPlugin | StripPrefixPlugin
+        KeyAuthPlugin
+        | JwtPlugin
+        | AclPlugin
+        | RedirectPlugin
+        | StripPrefixPlugin
+        | ApiLimitPlugin
     ]
 ):
-    root: KeyAuthPlugin | JwtPlugin | AclPlugin | RedirectPlugin | StripPrefixPlugin = (
-        Field(..., discriminator="name")
-    )
+    root: (
+        KeyAuthPlugin
+        | JwtPlugin
+        | AclPlugin
+        | RedirectPlugin
+        | StripPrefixPlugin
+        | ApiLimitPlugin
+    ) = Field(..., discriminator="name")
 
 
 class Route(BaseModel):

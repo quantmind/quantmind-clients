@@ -608,6 +608,159 @@ fn default_nelson_siegel_curve_lambda() -> String {
     "1".to_string()
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum NewsCategory {
+    #[serde(rename = "unspecified")]
+    Unspecified,
+    #[serde(rename = "stock")]
+    Stock,
+    #[serde(rename = "general")]
+    General,
+    #[serde(rename = "crypto")]
+    Crypto,
+    #[serde(rename = "forex")]
+    Forex,
+    /// A value this version of the client does not know
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl NewsCategory {
+    /// The value the API uses
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Unspecified => "unspecified",
+            Self::Stock => "stock",
+            Self::General => "general",
+            Self::Crypto => "crypto",
+            Self::Forex => "forex",
+            Self::Other(value) => value,
+        }
+    }
+}
+
+impl From<&str> for NewsCategory {
+    fn from(value: &str) -> Self {
+        match value {
+            "unspecified" => Self::Unspecified,
+            "stock" => Self::Stock,
+            "general" => Self::General,
+            "crypto" => Self::Crypto,
+            "forex" => Self::Forex,
+            _ => Self::Other(value.to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for NewsCategory {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum NewsEvent {
+    #[serde(rename = "unspecified")]
+    Unspecified,
+    #[serde(rename = "other")]
+    OtherValue,
+    #[serde(rename = "earnings")]
+    Earnings,
+    #[serde(rename = "guidance")]
+    Guidance,
+    #[serde(rename = "merger")]
+    Merger,
+    #[serde(rename = "rating")]
+    Rating,
+    #[serde(rename = "macro")]
+    Macro,
+    #[serde(rename = "regulatory")]
+    Regulatory,
+    /// A value this version of the client does not know
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl NewsEvent {
+    /// The value the API uses
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Unspecified => "unspecified",
+            Self::OtherValue => "other",
+            Self::Earnings => "earnings",
+            Self::Guidance => "guidance",
+            Self::Merger => "merger",
+            Self::Rating => "rating",
+            Self::Macro => "macro",
+            Self::Regulatory => "regulatory",
+            Self::Other(value) => value,
+        }
+    }
+}
+
+impl From<&str> for NewsEvent {
+    fn from(value: &str) -> Self {
+        match value {
+            "unspecified" => Self::Unspecified,
+            "other" => Self::OtherValue,
+            "earnings" => Self::Earnings,
+            "guidance" => Self::Guidance,
+            "merger" => Self::Merger,
+            "rating" => Self::Rating,
+            "macro" => Self::Macro,
+            "regulatory" => Self::Regulatory,
+            _ => Self::Other(value.to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for NewsEvent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum NewsSource {
+    #[serde(rename = "unspecified")]
+    Unspecified,
+    #[serde(rename = "fmp")]
+    Fmp,
+    /// A value this version of the client does not know
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl NewsSource {
+    /// The value the API uses
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Unspecified => "unspecified",
+            Self::Fmp => "fmp",
+            Self::Other(value) => value,
+        }
+    }
+}
+
+impl From<&str> for NewsSource {
+    fn from(value: &str) -> Self {
+        match value {
+            "unspecified" => Self::Unspecified,
+            "fmp" => Self::Fmp,
+            _ => Self::Other(value.to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for NewsSource {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// Flat yield curve with zero rates (discount factor is always 1).
 ///
 /// It has no parameters to calibrate, therefore
@@ -919,8 +1072,20 @@ pub enum QuantmindPermission {
     StrategiesDelete,
     #[serde(rename = "strategies_protocol")]
     StrategiesProtocol,
+    #[serde(rename = "strategies_live_read")]
+    StrategiesLiveRead,
     #[serde(rename = "signals_protocol")]
     SignalsProtocol,
+    #[serde(rename = "signals_live_read")]
+    SignalsLiveRead,
+    #[serde(rename = "signals_mids_read")]
+    SignalsMidsRead,
+    #[serde(rename = "signals_mids_update")]
+    SignalsMidsUpdate,
+    #[serde(rename = "bots_live_read")]
+    BotsLiveRead,
+    #[serde(rename = "news_read")]
+    NewsRead,
     #[serde(rename = "accounts_read")]
     AccountsRead,
     #[serde(rename = "account_read")]
@@ -979,7 +1144,13 @@ impl QuantmindPermission {
             Self::StrategiesUpdate => "strategies_update",
             Self::StrategiesDelete => "strategies_delete",
             Self::StrategiesProtocol => "strategies_protocol",
+            Self::StrategiesLiveRead => "strategies_live_read",
             Self::SignalsProtocol => "signals_protocol",
+            Self::SignalsLiveRead => "signals_live_read",
+            Self::SignalsMidsRead => "signals_mids_read",
+            Self::SignalsMidsUpdate => "signals_mids_update",
+            Self::BotsLiveRead => "bots_live_read",
+            Self::NewsRead => "news_read",
             Self::AccountsRead => "accounts_read",
             Self::AccountRead => "account_read",
             Self::AccountsCreate => "accounts_create",
@@ -1025,7 +1196,13 @@ impl From<&str> for QuantmindPermission {
             "strategies_update" => Self::StrategiesUpdate,
             "strategies_delete" => Self::StrategiesDelete,
             "strategies_protocol" => Self::StrategiesProtocol,
+            "strategies_live_read" => Self::StrategiesLiveRead,
             "signals_protocol" => Self::SignalsProtocol,
+            "signals_live_read" => Self::SignalsLiveRead,
+            "signals_mids_read" => Self::SignalsMidsRead,
+            "signals_mids_update" => Self::SignalsMidsUpdate,
+            "bots_live_read" => Self::BotsLiveRead,
+            "news_read" => Self::NewsRead,
             "accounts_read" => Self::AccountsRead,
             "account_read" => Self::AccountRead,
             "accounts_create" => Self::AccountsCreate,
@@ -1083,6 +1260,57 @@ impl Role {
         self.permissions = Some(permissions);
         self
     }
+}
+
+/// A news article with the score one model gave it
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ScoredNews {
+    /// Link to the article, unique across sources
+    pub url: String,
+    /// Where the article was fetched from
+    pub source: NewsSource,
+    /// Category given by the source
+    #[serde(default = "default_scored_news_category")]
+    pub category: NewsCategory,
+    /// Headline
+    pub title: String,
+    /// Summary or opening of the article
+    #[serde(default)]
+    pub text: String,
+    /// Publisher, such as Reuters
+    #[serde(default)]
+    pub publisher: String,
+    /// Site of the publisher
+    #[serde(default)]
+    pub site: String,
+    /// Link to the article image
+    #[serde(default)]
+    pub image: String,
+    /// Symbols the article is about, as given by the source
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub symbols: Option<Vec<String>>,
+    /// When the article was published
+    #[serde(deserialize_with = "metablock::serde_util::datetime::required")]
+    pub published: DateTime<Utc>,
+    /// Internal ID of the article
+    pub id: i64,
+    /// AI model that scored the article
+    pub model: String,
+    /// Overall tone for the markets, from -1 (negative) to 1 (positive)
+    #[serde(deserialize_with = "metablock::serde_util::number::required")]
+    pub sentiment: f64,
+    /// How likely the article is to move prices, from 0 (noise) to 1 (market moving)
+    #[serde(deserialize_with = "metablock::serde_util::number::required")]
+    pub relevance: f64,
+    /// Kind of event the article reports
+    pub event: NewsEvent,
+    /// Symbols whose price the article is likely to affect
+    pub symbol_scores: Vec<SymbolScore>,
+}
+
+fn default_scored_news_category() -> NewsCategory {
+    NewsCategory::from("unspecified")
 }
 
 /// Security with key and additional information
@@ -1607,6 +1835,16 @@ impl StrategyUpdate {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
+pub struct SymbolScore {
+    /// Ticker symbol, such as AAPL or BTCUSD
+    pub symbol: String,
+    /// Expected effect on the price, from -1 (bearish) to 1 (bullish)
+    #[serde(deserialize_with = "metablock::serde_util::number::required")]
+    pub sentiment: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct TickerBar {
     /// Ticker and its provider, such as it10y:cnbc
     pub ticker: String,
@@ -2019,6 +2257,75 @@ impl GetFigiSecuritiesQuery {
         }
         if let Some(value) = &self.start {
             pairs.push(("start", value.to_string()));
+        }
+        pairs
+    }
+}
+
+/// Query parameters of `get_news_scores`
+#[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct GetNewsScoresQuery {
+    /// Symbol the article affects, such as AAPL
+    pub symbol: Option<String>,
+    /// Search title and text
+    pub search: Option<String>,
+    /// Limit the number of results
+    pub limit: Option<i64>,
+    /// Cursor for pagination, use the x-cursor header from the previous response
+    pub cursor: Option<String>,
+}
+
+impl GetNewsScoresQuery {
+    /// Create it from the required fields
+    pub fn new() -> Self {
+        Self {
+            symbol: None,
+            search: None,
+            limit: None,
+            cursor: None,
+        }
+    }
+
+    /// Symbol the article affects, such as AAPL
+    pub fn symbol(mut self, symbol: impl Into<String>) -> Self {
+        self.symbol = Some(symbol.into());
+        self
+    }
+
+    /// Search title and text
+    pub fn search(mut self, search: impl Into<String>) -> Self {
+        self.search = Some(search.into());
+        self
+    }
+
+    /// Limit the number of results
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Cursor for pagination, use the x-cursor header from the previous response
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+}
+
+impl GetNewsScoresQuery {
+    pub(crate) fn pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+        if let Some(value) = &self.symbol {
+            pairs.push(("symbol", value.to_string()));
+        }
+        if let Some(value) = &self.search {
+            pairs.push(("search", value.to_string()));
+        }
+        if let Some(value) = &self.limit {
+            pairs.push(("limit", value.to_string()));
+        }
+        if let Some(value) = &self.cursor {
+            pairs.push(("cursor", value.to_string()));
         }
         pairs
     }

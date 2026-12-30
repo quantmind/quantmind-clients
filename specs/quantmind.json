@@ -1092,6 +1092,133 @@
                 }
             }
         },
+        "/news/scores": {
+            "get": {
+                "tags": [
+                    "News"
+                ],
+                "summary": "List scored news",
+                "description": "News articles scored by an AI model, the latest published first.\n\n`sentiment` is the overall tone of the article for the markets and `relevance`\nhow likely the article is to move prices. `symbols` are the symbols given by the\nsource of the article, while `symbol_scores` are the symbols the model expects\nthe article to affect, each with its own sentiment.\n\nAn article scored by more than one model is returned once for each `model`.\nArticles with no score are not returned.\n\n`symbol` returns only the items with that symbol in `symbol_scores`, matched\nexactly. `search` returns only the articles with that text in the title or in\nthe text, ignoring case.\n\nA page holds at most `limit` items. When there are more, the `x-cursor` response\nheader holds a cursor: pass it back as `cursor` to get the next page.",
+                "operationId": "get_news_scores",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "symbol",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Symbol the article affects, such as AAPL",
+                            "default": "",
+                            "title": "Symbol"
+                        },
+                        "description": "Symbol the article affects, such as AAPL"
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Search title and text",
+                            "default": "",
+                            "title": "Search"
+                        },
+                        "description": "Search title and text"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 500,
+                            "exclusiveMinimum": 0,
+                            "description": "Limit the number of results",
+                            "default": 250,
+                            "title": "Limit"
+                        },
+                        "description": "Limit the number of results"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Cursor for pagination, use the x-cursor header from the previous response",
+                            "default": "",
+                            "title": "Cursor"
+                        },
+                        "description": "Cursor for pagination, use the x-cursor header from the previous response"
+                    },
+                    {
+                        "name": "x-quantmind-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the quantmind API"
+                        },
+                        "description": "The API key for the quantmind API"
+                    },
+                    {
+                        "name": "x-quantmind-org-id",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "title": "Organization",
+                            "description": "ID of the organization the request acts within"
+                        },
+                        "description": "ID of the organization the request acts within"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ScoredNews"
+                                    },
+                                    "title": "Response Get News Scores"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "No permission to read the news"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/user": {
             "get": {
                 "tags": [
@@ -7134,6 +7261,39 @@
                 "title": "NelsonSiegelCurve",
                 "description": "Class representing a Nelson-Siegel yield curve\n\nThe Nelson-Siegel model is a popular parametric model for fitting\nthe term structure of interest rates.\nIt is defined by the following formula for the instantaneous forward rate:\n\n\\begin{equation}\n    f(\\tau) = \\beta_1 + \\beta_2 e^{-\\lambda \\tau}\n    + \\beta_3 \\lambda \\tau e^{-\\lambda \\tau}\n\\end{equation}\n\nwhere $\\tau$ is the time to maturity, $\\beta_1$ is the level parameter,\n$\\beta_2$ is the slope parameter,\n$\\beta_3$ is the curvature parameter and $\\lambda$ is the decay factor."
             },
+            "NewsCategory": {
+                "type": "string",
+                "enum": [
+                    "unspecified",
+                    "stock",
+                    "general",
+                    "crypto",
+                    "forex"
+                ],
+                "title": "NewsCategory"
+            },
+            "NewsEvent": {
+                "type": "string",
+                "enum": [
+                    "unspecified",
+                    "other",
+                    "earnings",
+                    "guidance",
+                    "merger",
+                    "rating",
+                    "macro",
+                    "regulatory"
+                ],
+                "title": "NewsEvent"
+            },
+            "NewsSource": {
+                "type": "string",
+                "enum": [
+                    "unspecified",
+                    "fmp"
+                ],
+                "title": "NewsSource"
+            },
             "NoDiscountCurve": {
                 "properties": {
                     "ref_date": {
@@ -7762,7 +7922,13 @@
                     "strategies_update",
                     "strategies_delete",
                     "strategies_protocol",
+                    "strategies_live_read",
                     "signals_protocol",
+                    "signals_live_read",
+                    "signals_mids_read",
+                    "signals_mids_update",
+                    "bots_live_read",
+                    "news_read",
                     "accounts_read",
                     "account_read",
                     "accounts_create",
@@ -7807,6 +7973,114 @@
                     "name"
                 ],
                 "title": "RoleNamedPermissions[QuantmindPermission]"
+            },
+            "ScoredNews": {
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "title": "Url",
+                        "description": "Link to the article, unique across sources"
+                    },
+                    "source": {
+                        "$ref": "#/components/schemas/NewsSource",
+                        "description": "Where the article was fetched from"
+                    },
+                    "category": {
+                        "$ref": "#/components/schemas/NewsCategory",
+                        "description": "Category given by the source",
+                        "default": "unspecified"
+                    },
+                    "title": {
+                        "type": "string",
+                        "title": "Title",
+                        "description": "Headline"
+                    },
+                    "text": {
+                        "type": "string",
+                        "title": "Text",
+                        "description": "Summary or opening of the article",
+                        "default": ""
+                    },
+                    "publisher": {
+                        "type": "string",
+                        "title": "Publisher",
+                        "description": "Publisher, such as Reuters",
+                        "default": ""
+                    },
+                    "site": {
+                        "type": "string",
+                        "title": "Site",
+                        "description": "Site of the publisher",
+                        "default": ""
+                    },
+                    "image": {
+                        "type": "string",
+                        "title": "Image",
+                        "description": "Link to the article image",
+                        "default": ""
+                    },
+                    "symbols": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array",
+                        "title": "Symbols",
+                        "description": "Symbols the article is about, as given by the source"
+                    },
+                    "published": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Published",
+                        "description": "When the article was published"
+                    },
+                    "id": {
+                        "type": "integer",
+                        "title": "Id",
+                        "description": "Internal ID of the article"
+                    },
+                    "model": {
+                        "type": "string",
+                        "title": "Model",
+                        "description": "AI model that scored the article"
+                    },
+                    "sentiment": {
+                        "type": "number",
+                        "title": "Sentiment",
+                        "description": "Overall tone for the markets, from -1 (negative) to 1 (positive)"
+                    },
+                    "relevance": {
+                        "type": "number",
+                        "title": "Relevance",
+                        "description": "How likely the article is to move prices, from 0 (noise) to 1 (market moving)"
+                    },
+                    "event": {
+                        "$ref": "#/components/schemas/NewsEvent",
+                        "description": "Kind of event the article reports"
+                    },
+                    "symbol_scores": {
+                        "items": {
+                            "$ref": "#/components/schemas/SymbolScore"
+                        },
+                        "type": "array",
+                        "title": "Symbol Scores",
+                        "description": "Symbols whose price the article is likely to affect"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "url",
+                    "source",
+                    "title",
+                    "published",
+                    "id",
+                    "model",
+                    "sentiment",
+                    "relevance",
+                    "event",
+                    "symbol_scores"
+                ],
+                "title": "ScoredNews",
+                "description": "A news article with the score one model gave it"
             },
             "Security": {
                 "properties": {
@@ -8105,6 +8379,26 @@
                 ],
                 "title": "SpotInput",
                 "description": "Input data for a spot contract in the volatility surface"
+            },
+            "SymbolScore": {
+                "properties": {
+                    "symbol": {
+                        "type": "string",
+                        "title": "Symbol",
+                        "description": "Ticker symbol, such as AAPL or BTCUSD"
+                    },
+                    "sentiment": {
+                        "type": "number",
+                        "title": "Sentiment",
+                        "description": "Expected effect on the price, from -1 (bearish) to 1 (bullish)"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "symbol",
+                    "sentiment"
+                ],
+                "title": "SymbolScore"
             },
             "TickerBar": {
                 "properties": {

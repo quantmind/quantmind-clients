@@ -29,6 +29,10 @@
 - AI: `org_usage`, the tokens, requests and cost of the AI models charged to the
   organization, in total or by user, agent, model, chat session and period, and
   `org_usage_records`, the usage of each agent run or chat model request.
+- AI: `chat_sessions`, the chat sessions the user started, the last updated first,
+  optionally only the ones with one agent.
+- The `plugins` of a route can have an `ApiLimitPlugin`, which limits the requests to
+  the route in place of the default limit.
 - The `MetablockPermission` model has the permissions of organization members,
   accounts, API keys, AI agents and AI usage.
 - Servers: `metrics`.
@@ -44,6 +48,9 @@
 
 - `user.get_invite` reads the invitation from `/invites/{token}`, where the API moved
   it.
+- The methods of `cli.ai` follow the paths the API moved: `agents` and `get_agent`
+  read from `/ai/chat/agents`, and the methods for the agents and the usage of the
+  organization use `/ai/agents` and `/ai/usage`.
 - `metablock apply` sets an `upstream` given at the top of a block manifest on
   the routes of the block which set none, so existing manifests keep working.
 

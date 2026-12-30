@@ -530,6 +530,32 @@ fn default_ai_model_summary_speed() -> ModelSpeed {
     ModelSpeed::from("unspecified")
 }
 
+/// A chat session in the list of the chat sessions of a user
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct AiSessionSummary {
+    /// Chat session unique ID
+    pub id: String,
+    /// ID of the organization charged for the usage of the chat session
+    pub org_id: String,
+    /// ID of the user who started the chat session
+    pub user_id: String,
+    /// ID of the agent that replies in the chat session
+    pub agent_id: String,
+    /// Version number of the agent used by the chat session, 1 or greater. It is set when the session starts and never changes
+    pub agent_version: i64,
+    /// ID of the AI model used by the next turn, as in `ai_models`: the model of the agent version, unless the user chose another one
+    pub model_id: String,
+    /// Time at which the chat session started, ISO 8601 with time zone
+    #[serde(deserialize_with = "crate::serde_util::datetime::required")]
+    pub created: DateTime<Utc>,
+    /// Time at which the last message was added to the chat session, ISO 8601 with time zone
+    #[serde(deserialize_with = "crate::serde_util::datetime::required")]
+    pub updated: DateTime<Utc>,
+    /// First 1000 characters of the first message the user sent in the chat session, empty when the session has no message
+    pub first_message: String,
+}
+
 /// A tool agents can call, by the name the websocket server registers it as
 ///
 /// A public tool can be added by any organization to its own agents, a
@@ -839,6 +865,118 @@ impl ApiKeyUpdate {
     pub fn demo(mut self, demo: bool) -> Self {
         self.demo = Some(demo);
         self
+    }
+}
+
+/// One limit, or several in `rules`
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ApiLimitConfig {
+    /// Requests allowed in the time window
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub count: Option<i64>,
+    /// Length of the time window of `count`, in seconds, 60 by default
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_window: Option<i64>,
+    /// What the requests of `count` are counted by, as in a rule
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+    /// Several limits, all applied, in place of `count`
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rules: Option<Vec<LimitRule>>,
+    /// How the time window moves
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_type: Option<String>,
+    /// The routes of a space with the same group and the same limit share one count. By default a route has a count of its own
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
+    /// HTTP status code of a request over the limit
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rejected_code: Option<i64>,
+    /// Error message of a request over the limit
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rejected_msg: Option<String>,
+}
+
+impl ApiLimitConfig {
+    /// Create it from the required fields
+    pub fn new() -> Self {
+        Self {
+            count: None,
+            time_window: None,
+            key: None,
+            rules: None,
+            window_type: None,
+            group: None,
+            rejected_code: None,
+            rejected_msg: None,
+        }
+    }
+
+    /// Requests allowed in the time window
+    pub fn count(mut self, count: i64) -> Self {
+        self.count = Some(count);
+        self
+    }
+
+    /// Length of the time window of `count`, in seconds, 60 by default
+    pub fn time_window(mut self, time_window: i64) -> Self {
+        self.time_window = Some(time_window);
+        self
+    }
+
+    /// What the requests of `count` are counted by, as in a rule
+    pub fn key(mut self, key: impl Into<String>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Several limits, all applied, in place of `count`
+    pub fn rules(mut self, rules: Vec<LimitRule>) -> Self {
+        self.rules = Some(rules);
+        self
+    }
+
+    /// How the time window moves
+    pub fn window_type(mut self, window_type: impl Into<String>) -> Self {
+        self.window_type = Some(window_type.into());
+        self
+    }
+
+    /// The routes of a space with the same group and the same limit share one count. By default a route has a count of its own
+    pub fn group(mut self, group: impl Into<String>) -> Self {
+        self.group = Some(group.into());
+        self
+    }
+
+    /// HTTP status code of a request over the limit
+    pub fn rejected_code(mut self, rejected_code: i64) -> Self {
+        self.rejected_code = Some(rejected_code);
+        self
+    }
+
+    /// Error message of a request over the limit
+    pub fn rejected_msg(mut self, rejected_msg: impl Into<String>) -> Self {
+        self.rejected_msg = Some(rejected_msg.into());
+        self
+    }
+}
+
+/// The route limits the requests, in place of the default limit
+///
+/// A caller is a user, or an IP address when the request has no user. The
+/// requests are counted by caller unless a limit has a key.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct ApiLimitPlugin {
+    /// The limits of the route
+    pub config: ApiLimitConfig,
+}
+
+impl ApiLimitPlugin {
+    /// Create it from the required fields
+    pub fn new(config: ApiLimitConfig) -> Self {
+        Self { config: config }
     }
 }
 
@@ -2867,6 +3005,53 @@ impl KeyAuthPlugin {
     /// Create it from the required fields
     pub fn new(config: KeyAuthConfig) -> Self {
         Self { config: config }
+    }
+}
+
+/// A number of requests in a time window
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct LimitRule {
+    /// Requests allowed in the time window
+    pub count: i64,
+    /// Length of the time window, in seconds
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub time_window: Option<i64>,
+    /// What the requests are counted by, as text with gateway variables, such as `$http_x_tenant` or `$remote_addr $host`. By default the user, or the IP address of a request without a user
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key: Option<String>,
+    /// Name of the limit in the response headers, such as `burst` for `X-burst-RateLimit-Limit`. By default its position, from 1
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub header_prefix: Option<String>,
+}
+
+impl LimitRule {
+    /// Create it from the required fields
+    pub fn new(count: i64) -> Self {
+        Self {
+            count: count,
+            time_window: None,
+            key: None,
+            header_prefix: None,
+        }
+    }
+
+    /// Length of the time window, in seconds
+    pub fn time_window(mut self, time_window: i64) -> Self {
+        self.time_window = Some(time_window);
+        self
+    }
+
+    /// What the requests are counted by, as text with gateway variables, such as `$http_x_tenant` or `$remote_addr $host`. By default the user, or the IP address of a request without a user
+    pub fn key(mut self, key: impl Into<String>) -> Self {
+        self.key = Some(key.into());
+        self
+    }
+
+    /// Name of the limit in the response headers, such as `burst` for `X-burst-RateLimit-Limit`. By default its position, from 1
+    pub fn header_prefix(mut self, header_prefix: impl Into<String>) -> Self {
+        self.header_prefix = Some(header_prefix.into());
+        self
     }
 }
 
@@ -5507,6 +5692,8 @@ impl std::fmt::Display for Zone {
 pub enum AnyPlugin {
     #[serde(rename = "acl")]
     Acl(AclPlugin),
+    #[serde(rename = "api-limit")]
+    ApiLimit(ApiLimitPlugin),
     #[serde(rename = "jwt")]
     Jwt(JwtPlugin),
     #[serde(rename = "key-auth")]
@@ -5634,10 +5821,10 @@ impl GetAgentVersionsQuery {
     }
 }
 
-/// Query parameters of `get_agents`
+/// Query parameters of `get_chat_agents`
 #[derive(Clone, Debug, Default, PartialEq)]
 #[non_exhaustive]
-pub struct GetAgentsQuery {
+pub struct GetChatAgentsQuery {
     /// Search query
     pub search: Option<String>,
     /// Limit the number of results
@@ -5646,7 +5833,7 @@ pub struct GetAgentsQuery {
     pub cursor: Option<String>,
 }
 
-impl GetAgentsQuery {
+impl GetChatAgentsQuery {
     /// Create it from the required fields
     pub fn new() -> Self {
         Self {
@@ -5675,11 +5862,68 @@ impl GetAgentsQuery {
     }
 }
 
-impl GetAgentsQuery {
+impl GetChatAgentsQuery {
     pub(crate) fn pairs(&self) -> Vec<(&'static str, String)> {
         let mut pairs = Vec::new();
         if let Some(value) = &self.search {
             pairs.push(("search", value.to_string()));
+        }
+        if let Some(value) = &self.limit {
+            pairs.push(("limit", value.to_string()));
+        }
+        if let Some(value) = &self.cursor {
+            pairs.push(("cursor", value.to_string()));
+        }
+        pairs
+    }
+}
+
+/// Query parameters of `get_chat_sessions`
+#[derive(Clone, Debug, Default, PartialEq)]
+#[non_exhaustive]
+pub struct GetChatSessionsQuery {
+    /// Only the chat sessions with this agent
+    pub agent_id: Option<String>,
+    /// Limit the number of results
+    pub limit: Option<i64>,
+    /// Cursor for pagination, use the x-cursor header from the previous response
+    pub cursor: Option<String>,
+}
+
+impl GetChatSessionsQuery {
+    /// Create it from the required fields
+    pub fn new() -> Self {
+        Self {
+            agent_id: None,
+            limit: None,
+            cursor: None,
+        }
+    }
+
+    /// Only the chat sessions with this agent
+    pub fn agent_id(mut self, agent_id: impl Into<String>) -> Self {
+        self.agent_id = Some(agent_id.into());
+        self
+    }
+
+    /// Limit the number of results
+    pub fn limit(mut self, limit: i64) -> Self {
+        self.limit = Some(limit);
+        self
+    }
+
+    /// Cursor for pagination, use the x-cursor header from the previous response
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
+        self.cursor = Some(cursor.into());
+        self
+    }
+}
+
+impl GetChatSessionsQuery {
+    pub(crate) fn pairs(&self) -> Vec<(&'static str, String)> {
+        let mut pairs = Vec::new();
+        if let Some(value) = &self.agent_id {
+            pairs.push(("agent_id", value.to_string()));
         }
         if let Some(value) = &self.limit {
             pairs.push(("limit", value.to_string()));
