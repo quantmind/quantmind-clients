@@ -18,7 +18,7 @@ impl Metablock {
     ///
     /// Add a version of an agent, running on an enabled model. The new version becomes the current one, sessions already started keep the version they started on
     ///
-    /// `POST /ai/org/agents/{agent_id}/versions`
+    /// `POST /ai/agents/{agent_id}/versions`
     pub async fn add_agent_version(
         &self,
         agent_id: impl Display,
@@ -28,7 +28,7 @@ impl Metablock {
             .client
             .request(
                 Method::POST,
-                &format!("/ai/org/agents/{}/versions", segment(agent_id)),
+                &format!("/ai/agents/{}/versions", segment(agent_id)),
                 &[],
                 Body::json(body)?,
             )
@@ -66,13 +66,13 @@ impl Metablock {
 
     /// Create an agent
     ///
-    /// Create an agent with its first version, which runs on an enabled model
+    /// Create an agent of the organization with its first version, which runs on an enabled model
     ///
-    /// `POST /ai/org/agents`
+    /// `POST /ai/agents`
     pub async fn create_agent(&self, body: &AiAgentCreate) -> Result<AiAgent> {
         let response = self
             .client
-            .request(Method::POST, "/ai/org/agents", &[], Body::json(body)?)
+            .request(Method::POST, "/ai/agents", &[], Body::json(body)?)
             .await?;
         response.json()
     }
@@ -634,29 +634,11 @@ impl Metablock {
         response.json()
     }
 
-    /// Get an agent
-    ///
-    /// Retrieve an agent the authenticated user can start sessions with, a public agent or one of the organization the request acts within
-    ///
-    /// `GET /ai/agents/{agent_id}`
-    pub async fn get_agent(&self, agent_id: impl Display) -> Result<PublicAiAgent> {
-        let response = self
-            .client
-            .request(
-                Method::GET,
-                &format!("/ai/agents/{}", segment(agent_id)),
-                &[],
-                Body::Empty,
-            )
-            .await?;
-        response.json()
-    }
-
     /// List agent versions
     ///
     /// Retrieve the versions of an agent, newest first
     ///
-    /// `GET /ai/org/agents/{agent_id}/versions`
+    /// `GET /ai/agents/{agent_id}/versions`
     pub async fn get_agent_versions(
         &self,
         agent_id: impl Display,
@@ -666,23 +648,10 @@ impl Metablock {
             .client
             .request(
                 Method::GET,
-                &format!("/ai/org/agents/{}/versions", segment(agent_id)),
+                &format!("/ai/agents/{}/versions", segment(agent_id)),
                 &query.pairs(),
                 Body::Empty,
             )
-            .await?;
-        response.page()
-    }
-
-    /// List agents
-    ///
-    /// Retrieve the agents the authenticated user can start sessions with, ordered by name, optionally filtered by a search on their name and description. These are the public agents, and the agents of the organization when the request acts within one
-    ///
-    /// `GET /ai/agents`
-    pub async fn get_agents(&self, query: &GetAgentsQuery) -> Result<Page<PublicAiAgent>> {
-        let response = self
-            .client
-            .request(Method::GET, "/ai/agents", &query.pairs(), Body::Empty)
             .await?;
         response.page()
     }
@@ -763,6 +732,58 @@ impl Metablock {
             )
             .await?;
         response.json()
+    }
+
+    /// Get an agent to chat with
+    ///
+    /// Retrieve the name and the description of an enabled agent the authenticated user can chat with, a public agent or one of the organization the request acts within
+    ///
+    /// `GET /ai/chat/agents/{agent_id}`
+    pub async fn get_chat_agent(&self, agent_id: impl Display) -> Result<PublicAiAgent> {
+        let response = self
+            .client
+            .request(
+                Method::GET,
+                &format!("/ai/chat/agents/{}", segment(agent_id)),
+                &[],
+                Body::Empty,
+            )
+            .await?;
+        response.json()
+    }
+
+    /// List agents to chat with
+    ///
+    /// Retrieve the agents the authenticated user can chat with, ordered by name, optionally filtered by a search on their name and description. These are the enabled public agents, and the enabled agents of the organization when the request acts within one. Only the id, the name and the description of each agent are returned, not its configuration
+    ///
+    /// `GET /ai/chat/agents`
+    pub async fn get_chat_agents(&self, query: &GetChatAgentsQuery) -> Result<Page<PublicAiAgent>> {
+        let response = self
+            .client
+            .request(Method::GET, "/ai/chat/agents", &query.pairs(), Body::Empty)
+            .await?;
+        response.page()
+    }
+
+    /// List chat sessions
+    ///
+    /// Retrieve the chat sessions the authenticated user started, the last updated first, optionally only the ones with one agent. When the request acts within an organization, only the chat sessions of that organization are returned
+    ///
+    /// `GET /ai/chat/sessions`
+    pub async fn get_chat_sessions(
+        &self,
+        query: &GetChatSessionsQuery,
+    ) -> Result<Page<AiSessionSummary>> {
+        let response = self
+            .client
+            .request(
+                Method::GET,
+                "/ai/chat/sessions",
+                &query.pairs(),
+                Body::Empty,
+            )
+            .await?;
+        response.page()
     }
 
     /// Get a dashboard
@@ -890,17 +911,17 @@ impl Metablock {
         response.page()
     }
 
-    /// Get an agent
+    /// Get an agent of an organization
     ///
-    /// Retrieve an agent with its current version
+    /// Retrieve an agent the organization owns, enabled or not, with the configuration of its current version
     ///
-    /// `GET /ai/org/agents/{agent_id}`
+    /// `GET /ai/agents/{agent_id}`
     pub async fn get_org_agent(&self, agent_id: impl Display) -> Result<AiAgent> {
         let response = self
             .client
             .request(
                 Method::GET,
-                &format!("/ai/org/agents/{}", segment(agent_id)),
+                &format!("/ai/agents/{}", segment(agent_id)),
                 &[],
                 Body::Empty,
             )
@@ -908,15 +929,15 @@ impl Metablock {
         response.json()
     }
 
-    /// List agents
+    /// List the agents of an organization
     ///
-    /// Retrieve the agents ordered by name, with their current version
+    /// Retrieve the agents the organization owns, ordered by name, each with the configuration of its current version. The disabled agents are included, the public agents of other organizations are not
     ///
-    /// `GET /ai/org/agents`
+    /// `GET /ai/agents`
     pub async fn get_org_agents(&self, query: &GetOrgAgentsQuery) -> Result<Page<AiAgent>> {
         let response = self
             .client
-            .request(Method::GET, "/ai/org/agents", &query.pairs(), Body::Empty)
+            .request(Method::GET, "/ai/agents", &query.pairs(), Body::Empty)
             .await?;
         response.page()
     }
@@ -989,11 +1010,11 @@ impl Metablock {
     ///
     /// Total the tokens, requests and cost of the AI models charged to the organization, optionally by user, agent, model or chat session, and over hours, days or months. A total is per currency
     ///
-    /// `GET /ai/org/usage`
+    /// `GET /ai/usage`
     pub async fn get_org_usage(&self, query: &GetOrgUsageQuery) -> Result<Vec<AiUsage>> {
         let response = self
             .client
-            .request(Method::GET, "/ai/org/usage", &query.pairs(), Body::Empty)
+            .request(Method::GET, "/ai/usage", &query.pairs(), Body::Empty)
             .await?;
         response.json()
     }
@@ -1002,7 +1023,7 @@ impl Metablock {
     ///
     /// Retrieve the usage of the AI models charged to the organization, one record per agent run or chat model request, newest first, with its cost
     ///
-    /// `GET /ai/org/usage/records`
+    /// `GET /ai/usage/records`
     pub async fn get_org_usage_records(
         &self,
         query: &GetOrgUsageRecordsQuery,
@@ -1011,7 +1032,7 @@ impl Metablock {
             .client
             .request(
                 Method::GET,
-                "/ai/org/usage/records",
+                "/ai/usage/records",
                 &query.pairs(),
                 Body::Empty,
             )
@@ -1628,7 +1649,7 @@ impl Metablock {
     ///
     /// Make an earlier version of an agent the current one, the version new sessions start on
     ///
-    /// `PUT /ai/org/agents/{agent_id}/version`
+    /// `PUT /ai/agents/{agent_id}/version`
     pub async fn set_agent_version(
         &self,
         agent_id: impl Display,
@@ -1638,7 +1659,7 @@ impl Metablock {
             .client
             .request(
                 Method::PUT,
-                &format!("/ai/org/agents/{}/version", segment(agent_id)),
+                &format!("/ai/agents/{}/version", segment(agent_id)),
                 &[],
                 Body::json(body)?,
             )
@@ -1669,7 +1690,7 @@ impl Metablock {
     ///
     /// Rename an agent, change its description, or enable or disable it
     ///
-    /// `PATCH /ai/org/agents/{agent_id}`
+    /// `PATCH /ai/agents/{agent_id}`
     pub async fn update_agent(
         &self,
         agent_id: impl Display,
@@ -1679,7 +1700,7 @@ impl Metablock {
             .client
             .request(
                 Method::PATCH,
-                &format!("/ai/org/agents/{}", segment(agent_id)),
+                &format!("/ai/agents/{}", segment(agent_id)),
                 &[],
                 Body::json(body)?,
             )

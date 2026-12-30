@@ -141,6 +141,34 @@ impl Quantmind {
         response.json()
     }
 
+    /// List scored news
+    ///
+    /// News articles scored by an AI model, the latest published first.
+    ///
+    /// `sentiment` is the overall tone of the article for the markets and `relevance`
+    /// how likely the article is to move prices. `symbols` are the symbols given by the
+    /// source of the article, while `symbol_scores` are the symbols the model expects
+    /// the article to affect, each with its own sentiment.
+    ///
+    /// An article scored by more than one model is returned once for each `model`.
+    /// Articles with no score are not returned.
+    ///
+    /// `symbol` returns only the items with that symbol in `symbol_scores`, matched
+    /// exactly. `search` returns only the articles with that text in the title or in
+    /// the text, ignoring case.
+    ///
+    /// A page holds at most `limit` items. When there are more, the `x-cursor` response
+    /// header holds a cursor: pass it back as `cursor` to get the next page.
+    ///
+    /// `GET /news/scores`
+    pub async fn get_news_scores(&self, query: &GetNewsScoresQuery) -> Result<Page<ScoredNews>> {
+        let response = self
+            .client
+            .request(Method::GET, "/news/scores", &query.pairs(), Body::Empty)
+            .await?;
+        response.page()
+    }
+
     /// Get an organization role
     ///
     /// Retrieve a role of an Organization by ID or name

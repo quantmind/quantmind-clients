@@ -131,6 +131,23 @@ qm countries get-countries [OPTIONS]
 | `--alpha-2` | Search string to match country alpha-2 codes |
 | `--alpha-3` | Search string to match country alpha-3 codes |
 
+## news
+
+### get-news-scores
+
+List scored news.
+
+```
+qm news get-news-scores [OPTIONS]
+```
+
+| Option | Description |
+|---|---|
+| `--symbol` | Symbol the article affects, such as AAPL |
+| `--search` | Search title and text |
+| `--limit` | Limit the number of results |
+| `--cursor` | Cursor for pagination, use the x-cursor header from the previous response |
+
 ## ohlc
 
 ### ohlc-history

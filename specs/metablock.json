@@ -9735,14 +9735,14 @@
                 }
             }
         },
-        "/ai/agents": {
+        "/ai/chat/agents": {
             "get": {
                 "tags": [
                     "AI"
                 ],
-                "summary": "List agents",
-                "description": "Retrieve the agents the authenticated user can start sessions with, ordered by name, optionally filtered by a search on their name and description. These are the public agents, and the agents of the organization when the request acts within one",
-                "operationId": "get_agents",
+                "summary": "List agents to chat with",
+                "description": "Retrieve the agents the authenticated user can chat with, ordered by name, optionally filtered by a search on their name and description. These are the enabled public agents, and the enabled agents of the organization when the request acts within one. Only the id, the name and the description of each agent are returned, not its configuration",
+                "operationId": "get_chat_agents",
                 "security": [
                     {
                         "ApiKey": []
@@ -9836,7 +9836,7 @@
                                     "items": {
                                         "$ref": "#/components/schemas/PublicAiAgent"
                                     },
-                                    "title": "Response Get Agents"
+                                    "title": "Response Get Chat Agents"
                                 }
                             }
                         }
@@ -9854,14 +9854,14 @@
                 }
             }
         },
-        "/ai/agents/{agent_id}": {
+        "/ai/chat/agents/{agent_id}": {
             "get": {
                 "tags": [
                     "AI"
                 ],
-                "summary": "Get an agent",
-                "description": "Retrieve an agent the authenticated user can start sessions with, a public agent or one of the organization the request acts within",
-                "operationId": "get_agent",
+                "summary": "Get an agent to chat with",
+                "description": "Retrieve the name and the description of an enabled agent the authenticated user can chat with, a public agent or one of the organization the request acts within",
+                "operationId": "get_chat_agent",
                 "security": [
                     {
                         "ApiKey": []
@@ -9946,13 +9946,139 @@
                 }
             }
         },
-        "/ai/org/agents": {
+        "/ai/chat/sessions": {
             "get": {
                 "tags": [
                     "AI"
                 ],
-                "summary": "List agents",
-                "description": "Retrieve the agents ordered by name, with their current version",
+                "summary": "List chat sessions",
+                "description": "Retrieve the chat sessions the authenticated user started, the last updated first, optionally only the ones with one agent. When the request acts within an organization, only the chat sessions of that organization are returned",
+                "operationId": "get_chat_sessions",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "agent_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Only the chat sessions with this agent",
+                            "title": "Agent Id"
+                        },
+                        "description": "Only the chat sessions with this agent"
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "maximum": 500,
+                            "exclusiveMinimum": 0,
+                            "description": "Limit the number of results",
+                            "default": 250,
+                            "title": "Limit"
+                        },
+                        "description": "Limit the number of results"
+                    },
+                    {
+                        "name": "cursor",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "description": "Cursor for pagination, use the x-cursor header from the previous response",
+                            "default": "",
+                            "title": "Cursor"
+                        },
+                        "description": "Cursor for pagination, use the x-cursor header from the previous response"
+                    },
+                    {
+                        "name": "x-metablock-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the metablock API"
+                        },
+                        "description": "The API key for the metablock API"
+                    },
+                    {
+                        "name": "x-metablock-org-id",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Organization",
+                            "description": "ID of the organization the request acts within, if any"
+                        },
+                        "description": "ID of the organization the request acts within, if any"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AiSessionSummary"
+                                    },
+                                    "title": "Response Get Chat Sessions"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/ai/agents": {
+            "get": {
+                "tags": [
+                    "AI"
+                ],
+                "summary": "List the agents of an organization",
+                "description": "Retrieve the agents the organization owns, ordered by name, each with the configuration of its current version. The disabled agents are included, the public agents of other organizations are not",
                 "operationId": "get_org_agents",
                 "security": [
                     {
@@ -10080,7 +10206,7 @@
                     "AI"
                 ],
                 "summary": "Create an agent",
-                "description": "Create an agent with its first version, which runs on an enabled model",
+                "description": "Create an agent of the organization with its first version, which runs on an enabled model",
                 "operationId": "create_agent",
                 "security": [
                     {
@@ -10147,13 +10273,13 @@
                 }
             }
         },
-        "/ai/org/agents/{agent_id}": {
+        "/ai/agents/{agent_id}": {
             "get": {
                 "tags": [
                     "AI"
                 ],
-                "summary": "Get an agent",
-                "description": "Retrieve an agent with its current version",
+                "summary": "Get an agent of an organization",
+                "description": "Retrieve an agent the organization owns, enabled or not, with the configuration of its current version",
                 "operationId": "get_org_agent",
                 "security": [
                     {
@@ -10318,7 +10444,7 @@
                 }
             }
         },
-        "/ai/org/agents/{agent_id}/versions": {
+        "/ai/agents/{agent_id}/versions": {
             "get": {
                 "tags": [
                     "AI"
@@ -10519,7 +10645,7 @@
                 }
             }
         },
-        "/ai/org/agents/{agent_id}/version": {
+        "/ai/agents/{agent_id}/version": {
             "put": {
                 "tags": [
                     "AI"
@@ -10614,7 +10740,7 @@
                 }
             }
         },
-        "/ai/org/usage": {
+        "/ai/usage": {
             "get": {
                 "tags": [
                     "AI"
@@ -10826,7 +10952,7 @@
                 }
             }
         },
-        "/ai/org/usage/records": {
+        "/ai/usage/records": {
             "get": {
                 "tags": [
                     "AI"
@@ -12634,6 +12760,71 @@
                 "title": "AiModelSummary",
                 "description": "What a model is good at, from its model card"
             },
+            "AiSessionSummary": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "title": "Id",
+                        "description": "Chat session unique ID"
+                    },
+                    "org_id": {
+                        "type": "string",
+                        "title": "Org Id",
+                        "description": "ID of the organization charged for the usage of the chat session"
+                    },
+                    "user_id": {
+                        "type": "string",
+                        "title": "User Id",
+                        "description": "ID of the user who started the chat session"
+                    },
+                    "agent_id": {
+                        "type": "string",
+                        "title": "Agent Id",
+                        "description": "ID of the agent that replies in the chat session"
+                    },
+                    "agent_version": {
+                        "type": "integer",
+                        "title": "Agent Version",
+                        "description": "Version number of the agent used by the chat session, 1 or greater. It is set when the session starts and never changes"
+                    },
+                    "model_id": {
+                        "type": "string",
+                        "title": "Model Id",
+                        "description": "ID of the AI model used by the next turn, as in `ai_models`: the model of the agent version, unless the user chose another one"
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Created",
+                        "description": "Time at which the chat session started, ISO 8601 with time zone"
+                    },
+                    "updated": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Updated",
+                        "description": "Time at which the last message was added to the chat session, ISO 8601 with time zone"
+                    },
+                    "first_message": {
+                        "type": "string",
+                        "title": "First Message",
+                        "description": "First 1000 characters of the first message the user sent in the chat session, empty when the session has no message"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "org_id",
+                    "user_id",
+                    "agent_id",
+                    "agent_version",
+                    "model_id",
+                    "created",
+                    "updated",
+                    "first_message"
+                ],
+                "title": "AiSessionSummary",
+                "description": "A chat session in the list of the chat sessions of a user"
+            },
             "AiToolName": {
                 "type": "string",
                 "enum": [
@@ -13070,6 +13261,124 @@
                     "payload"
                 ],
                 "title": "ApiKeyUpdate"
+            },
+            "ApiLimitConfig": {
+                "properties": {
+                    "count": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "exclusiveMinimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Count",
+                        "description": "Requests allowed in the time window"
+                    },
+                    "time_window": {
+                        "anyOf": [
+                            {
+                                "type": "integer",
+                                "exclusiveMinimum": 0.0
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Time Window",
+                        "description": "Length of the time window of `count`, in seconds, 60 by default"
+                    },
+                    "key": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Key",
+                        "description": "What the requests of `count` are counted by, as in a rule"
+                    },
+                    "rules": {
+                        "items": {
+                            "$ref": "#/components/schemas/LimitRule"
+                        },
+                        "type": "array",
+                        "title": "Rules",
+                        "description": "Several limits, all applied, in place of `count`"
+                    },
+                    "window_type": {
+                        "type": "string",
+                        "enum": [
+                            "fixed",
+                            "sliding"
+                        ],
+                        "title": "Window Type",
+                        "description": "How the time window moves",
+                        "default": "fixed"
+                    },
+                    "group": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 64,
+                                "pattern": "^[a-z0-9-]+$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Group",
+                        "description": "The routes of a space with the same group and the same limit share one count. By default a route has a count of its own"
+                    },
+                    "rejected_code": {
+                        "type": "integer",
+                        "maximum": 599.0,
+                        "minimum": 400.0,
+                        "title": "Rejected Code",
+                        "description": "HTTP status code of a request over the limit",
+                        "default": 429
+                    },
+                    "rejected_msg": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "minLength": 1
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Rejected Msg",
+                        "description": "Error message of a request over the limit"
+                    }
+                },
+                "type": "object",
+                "title": "ApiLimitConfig",
+                "description": "One limit, or several in `rules`"
+            },
+            "ApiLimitPlugin": {
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "const": "api-limit",
+                        "title": "Name",
+                        "default": "api-limit"
+                    },
+                    "config": {
+                        "$ref": "#/components/schemas/ApiLimitConfig",
+                        "description": "The limits of the route"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "config"
+                ],
+                "title": "ApiLimitPlugin",
+                "description": "The route limits the requests, in place of the default limit\n\nA caller is a user, or an IP address when the request has no user. The\nrequests are counted by caller unless a limit has a key."
             },
             "ApiToken": {
                 "properties": {
@@ -14906,6 +15215,54 @@
                 "title": "KeyAuthPlugin",
                 "description": "The route asks for the API key of a user\n\nA route with `jwt` too takes the API key or the session token, either one."
             },
+            "LimitRule": {
+                "properties": {
+                    "count": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0.0,
+                        "title": "Count",
+                        "description": "Requests allowed in the time window"
+                    },
+                    "time_window": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0.0,
+                        "title": "Time Window",
+                        "description": "Length of the time window, in seconds",
+                        "default": 60
+                    },
+                    "key": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Key",
+                        "description": "What the requests are counted by, as text with gateway variables, such as `$http_x_tenant` or `$remote_addr $host`. By default the user, or the IP address of a request without a user"
+                    },
+                    "header_prefix": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9-]+$"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Header Prefix",
+                        "description": "Name of the limit in the response headers, such as `burst` for `X-burst-RateLimit-Limit`. By default its position, from 1"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "count"
+                ],
+                "title": "LimitRule",
+                "description": "A number of requests in a time window"
+            },
             "LoginApproval": {
                 "properties": {
                     "code_challenge": {
@@ -15917,12 +16274,16 @@
                                 },
                                 {
                                     "$ref": "#/components/schemas/StripPrefixPlugin"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/ApiLimitPlugin"
                                 }
                             ],
                             "discriminator": {
                                 "propertyName": "name",
                                 "mapping": {
                                     "acl": "#/components/schemas/AclPlugin",
+                                    "api-limit": "#/components/schemas/ApiLimitPlugin",
                                     "jwt": "#/components/schemas/JwtPlugin",
                                     "key-auth": "#/components/schemas/KeyAuthPlugin",
                                     "redirect": "#/components/schemas/RedirectPlugin",
@@ -16031,12 +16392,16 @@
                                 },
                                 {
                                     "$ref": "#/components/schemas/StripPrefixPlugin"
+                                },
+                                {
+                                    "$ref": "#/components/schemas/ApiLimitPlugin"
                                 }
                             ],
                             "discriminator": {
                                 "propertyName": "name",
                                 "mapping": {
                                     "acl": "#/components/schemas/AclPlugin",
+                                    "api-limit": "#/components/schemas/ApiLimitPlugin",
                                     "jwt": "#/components/schemas/JwtPlugin",
                                     "key-auth": "#/components/schemas/KeyAuthPlugin",
                                     "redirect": "#/components/schemas/RedirectPlugin",

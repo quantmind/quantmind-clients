@@ -11,6 +11,7 @@ from .schema import (
     AiAgent,
     AiAgentVersion,
     AiModel,
+    AiSessionSummary,
     AiUsage,
     AiUsageGroup,
     AiUsageInterval,
@@ -23,7 +24,7 @@ from .utils import compact_dict
 
 @dataclass
 class Ai(Manager):
-    """Manage AI models, tools and agents, and read their usage"""
+    """Manage AI models, tools and agents, and read the chat sessions and the usage"""
 
     path: ClassVar[str] = "ai"
 
@@ -50,17 +51,33 @@ class Ai(Manager):
     async def agents(
         self, *, search: Search = None, limit: Limit = None, cursor: Cursor = None
     ) -> list[PublicAiAgent]:
-        """List agents"""
+        """List agents to chat with"""
         data = await self.cli.get(
-            f"{self.url}/agents",
+            f"{self.url}/chat/agents",
             params=compact_dict(search=search, limit=limit, cursor=cursor),
         )
         return [PublicAiAgent(**a) for a in data]
 
     async def get_agent(self, agent_id: str) -> PublicAiAgent:
-        """Get an agent"""
-        data = await self.cli.get(f"{self.url}/agents/{agent_id}")
+        """Get an agent to chat with"""
+        data = await self.cli.get(f"{self.url}/chat/agents/{agent_id}")
         return PublicAiAgent(**data)
+
+    async def chat_sessions(
+        self,
+        *,
+        agent_id: Annotated[
+            str | None, Doc("Only the chat sessions with this agent")
+        ] = None,
+        limit: Limit = None,
+        cursor: Cursor = None,
+    ) -> list[AiSessionSummary]:
+        """List chat sessions"""
+        data = await self.cli.get(
+            f"{self.url}/chat/sessions",
+            params=compact_dict(agent_id=agent_id, limit=limit, cursor=cursor),
+        )
+        return [AiSessionSummary(**s) for s in data]
 
     async def org_agents(
         self,
@@ -74,7 +91,7 @@ class Ai(Manager):
     ) -> list[AiAgent]:
         """List the agents of the organization"""
         data = await self.cli.get(
-            f"{self.url}/org/agents",
+            f"{self.url}/agents",
             params=compact_dict(
                 enabled=enabled, search=search, limit=limit, cursor=cursor
             ),
@@ -83,17 +100,17 @@ class Ai(Manager):
 
     async def create_org_agent(self, **data: Any) -> AiAgent:
         """Create an agent"""
-        payload = await self.cli.post(f"{self.url}/org/agents", json=data)
+        payload = await self.cli.post(f"{self.url}/agents", json=data)
         return AiAgent(**payload)
 
     async def get_org_agent(self, agent_id: str) -> AiAgent:
         """Get an agent of the organization"""
-        data = await self.cli.get(f"{self.url}/org/agents/{agent_id}")
+        data = await self.cli.get(f"{self.url}/agents/{agent_id}")
         return AiAgent(**data)
 
     async def update_org_agent(self, agent_id: str, **data: Any) -> AiAgent:
         """Update an agent"""
-        payload = await self.cli.patch(f"{self.url}/org/agents/{agent_id}", json=data)
+        payload = await self.cli.patch(f"{self.url}/agents/{agent_id}", json=data)
         return AiAgent(**payload)
 
     async def org_agent_versions(
@@ -101,7 +118,7 @@ class Ai(Manager):
     ) -> list[AiAgentVersion]:
         """List agent versions"""
         data = await self.cli.get(
-            f"{self.url}/org/agents/{agent_id}/versions",
+            f"{self.url}/agents/{agent_id}/versions",
             params=compact_dict(limit=limit, cursor=cursor),
         )
         return [AiAgentVersion(**v) for v in data]
@@ -111,14 +128,14 @@ class Ai(Manager):
     ) -> AiAgentVersion:
         """Add an agent version"""
         payload = await self.cli.post(
-            f"{self.url}/org/agents/{agent_id}/versions", json=data
+            f"{self.url}/agents/{agent_id}/versions", json=data
         )
         return AiAgentVersion(**payload)
 
     async def set_org_agent_version(self, agent_id: str, version: int) -> AiAgent:
         """Set the current agent version"""
         payload = await self.cli.put(
-            f"{self.url}/org/agents/{agent_id}/version", json=dict(version=version)
+            f"{self.url}/agents/{agent_id}/version", json=dict(version=version)
         )
         return AiAgent(**payload)
 
@@ -151,7 +168,7 @@ class Ai(Manager):
     ) -> list[AiUsage]:
         """AI usage totals of the organization"""
         data = await self.cli.get(
-            f"{self.url}/org/usage",
+            f"{self.url}/usage",
             params=compact_dict(
                 user_id=user_id,
                 agent_id=agent_id,
@@ -185,7 +202,7 @@ class Ai(Manager):
     ) -> list[AiUsageRecord]:
         """List the AI usage of the organization"""
         data = await self.cli.get(
-            f"{self.url}/org/usage/records",
+            f"{self.url}/usage/records",
             params=compact_dict(
                 user_id=user_id,
                 agent_id=agent_id,
