@@ -3,8 +3,12 @@ help:
 	@fgrep -h "##" $(MAKEFILE_LIST) | fgrep -v fgrep | sed -e 's/\\$$//' | sed -e 's/##//'
 
 .PHONY: docs
-docs:			## build the documentation site into site/, failing on any warning
+docs:			## build the Metablock documentation into site/, failing on any warning
 	@NO_MKDOCS_2_WARNING=1 uv run --project python mkdocs build --strict
+
+.PHONY: docs-quantmind
+docs-quantmind:		## build the Quantmind documentation into site-quantmind/, failing on any warning
+	@NO_MKDOCS_2_WARNING=1 uv run --project python mkdocs build --strict -f mkdocs-quantmind.yml
 
 .PHONY: py-clean
 py-clean:		## remove python cache files

@@ -1,0 +1,67 @@
+site_name: quantmind clients
+site_description: Command line and Rust client for the Quantmind API
+site_url: https://clients.quantmind.com/
+repo_url: https://github.com/quantmind/quantmind-clients
+repo_name: quantmind/quantmind-clients
+docs_dir: docs-quantmind
+site_dir: site-quantmind
+
+theme:
+  name: material
+  logo: https://assets.metablock.io/artwork/quantmind/dark/quantmind-icon.svg
+  favicon: https://assets.metablock.io/artwork/quantmind/dark/quantmind-icon-32.png
+  features:
+    - content.code.copy
+    - navigation.sections
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Command line:
+      - Guide: qm.md
+      - Commands: qm-reference.md
+  - Rust client: rust.md
+  - Release notes: qm-release-notes.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+  - llmstxt:
+      markdown_description: >-
+        qm, the command line for the Quantmind API, and quantmind, its Rust client.
+        Both are generated from the OpenAPI spec of the API, with one command or one
+        method for each operation. The reference of the API is at
+        https://api.quantmind.com/v1/docs.
+      full_output: llms-full.txt
+      sections:
+        Getting started:
+          - index.md: The clients of the Quantmind API and how to install them.
+        Command line:
+          - qm.md: Installing and using qm, the command line for the Quantmind API.
+          - qm-reference.md: Every command and option of qm.
+        Rust:
+          - rust.md: The quantmind crate, the client for Rust.
+        Background:
+          - qm-release-notes.md: Changes in each release of qm and of the rust crates.

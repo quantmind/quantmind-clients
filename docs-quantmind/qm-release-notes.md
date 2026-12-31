@@ -31,4 +31,4 @@ On Windows, in PowerShell:
 irm https://github.com/quantmind/quantmind-clients/releases/latest/download/install.ps1 | iex
 ```
 
-The [guide](https://py.metablock.io/qm/) has the other ways to install it.
+The [guide](https://clients.quantmind.com/qm/) has the other ways to install it.

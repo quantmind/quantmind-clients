@@ -1,5 +1,5 @@
 ---
-applyTo: 'python/pyproject.toml,rust/Cargo.toml,docs/release-notes.md,docs/qm-release-notes.md,.github/workflows/py-release.yml,.github/workflows/release.yml,Makefile'
+applyTo: 'python/pyproject.toml,rust/Cargo.toml,docs/release-notes.md,docs-quantmind/qm-release-notes.md,.github/workflows/py-release.yml,.github/workflows/release.yml,Makefile'
 ---
 
 # Release Instructions
@@ -48,7 +48,7 @@ creates the GitHub Release with the programs, their checksums and the install sc
 
 1. Bump `version` in `rust/Cargo.toml`, with the version of the `metablock` and
    `quantmind` dependencies, and run `cargo check` in `rust/` to update `Cargo.lock`.
-2. Add a `## vX.Y.Z` section at the top of `docs/qm-release-notes.md`.
+2. Add a `## vX.Y.Z` section at the top of `docs-quantmind/qm-release-notes.md`.
 3. Open a pull request to `main` and merge it once the `build` workflow passes, which
    builds `qm` for each platform too.
 4. From `main`, run `make rs-release`.
