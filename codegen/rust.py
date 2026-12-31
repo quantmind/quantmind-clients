@@ -572,7 +572,7 @@ def main() -> None:
     from cli import commands, reference
 
     write(CRATES / "quantmind-cli" / "src" / "generated.rs", commands(types))
-    page = ROOT / "docs" / "qm-reference.md"
+    page = ROOT / "docs-quantmind" / "qm-reference.md"
     page.write_text(reference(types))
     print(f"wrote {page.relative_to(ROOT)}")
 

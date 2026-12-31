@@ -1,35 +1,34 @@
-# Rust clients
+# Rust client
 
-The Rust clients are two asynchronous crates: `metablock` for the
-[Metablock API](https://api.metablock.io/v1/docs) and `quantmind` for the
-[Quantmind API](https://api.quantmind.com/v1/docs). Their methods and models are
-generated from the OpenAPI spec of each API.
+`metablock` is an asynchronous Rust crate for the
+[Metablock API](https://api.metablock.io/v1/docs). Its methods and models are
+generated from the OpenAPI spec of the API. It needs Rust 1.88 or later.
 
-Add the one you need:
+The crate is not on crates.io yet, so add it from the git repository:
 
 ```bash
-cargo add quantmind --git https://github.com/quantmind/quantmind-clients
+cargo add metablock --git https://github.com/quantmind/quantmind-clients
 ```
 
 ## Create a client
 
 A client reads its settings from the environment:
 
-| Setting | Metablock | Quantmind |
-|---|---|---|
-| API token | `METABLOCK_API_TOKEN` | `QUANTMIND_API_TOKEN` |
-| organization id | `METABLOCK_ORG_ID` | `QUANTMIND_ORG_ID` |
+| Setting | Variable |
+|---|---|
+| API token | `METABLOCK_API_TOKEN` |
+| organization id | `METABLOCK_ORG_ID` |
 
 ```rust
-use quantmind::Quantmind;
+use metablock::Metablock;
 
-let cli = Quantmind::from_env()?;
+let cli = Metablock::from_env()?;
 ```
 
 The settings can also be given in the code:
 
 ```rust
-let cli = Quantmind::builder().token("your-token").org_id("your-org-id").build()?;
+let cli = Metablock::builder().token("your-token").org_id("your-org-id").build()?;
 ```
 
 `cli.with_org("another-org-id")` returns a client for another organization, which
@@ -44,11 +43,11 @@ Each operation of the API is a method, named after the id of the operation. The
 parameters of the path are arguments, and the query is a struct of its own:
 
 ```rust
-use quantmind::models::GetSecuritiesQuery;
+use metablock::models::ListExtensionsQuery;
 
-let org = cli.get_org("quantmind").await?;
-let query = GetSecuritiesQuery::new().search("btc").limit(100);
-let page = cli.get_securities(&query).await?;
+let org = cli.get_org("my-org").await?;
+let query = ListExtensionsQuery::new().search("auth").limit(100);
+let page = cli.list_extensions(&query).await?;
 ```
 
 A method that sends data takes a model. Its `new` function has the required fields,
@@ -58,7 +57,7 @@ and one method sets each of the others:
 use metablock::models::SpaceCreate;
 
 let space = SpaceCreate::new("my-space", "example.com").hosted(true);
-let space = metablock.create_space(&space).await?;
+let space = cli.create_space(&space).await?;
 ```
 
 ## Read a list in pages
@@ -67,12 +66,12 @@ A list with pages returns a `Page`, with its `items` and the `cursor` of the nex
 page:
 
 ```rust
-let mut query = GetSecuritiesQuery::new();
+let mut query = ListExtensionsQuery::new();
 loop {
-    let page = cli.get_securities(&query).await?;
+    let page = cli.list_extensions(&query).await?;
     query.cursor = page.cursor.clone();
-    for security in page {
-        println!("{}", security.symbol);
+    for extension in page {
+        println!("{}", extension.name);
     }
     if query.cursor.is_none() {
         break;

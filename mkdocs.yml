@@ -44,11 +44,7 @@ nav:
       - Countries and photos: reference/reference.md
       - Models: reference/models.md
       - Command line: reference/cli.md
-  - Rust clients: rust.md
-  - Quantmind command line:
-      - Guide: qm.md
-      - Commands: qm-reference.md
-      - Release notes: qm-release-notes.md
+  - Rust client: rust.md
   - AI agents: ai-agents.md
   - Release notes: release-notes.md
 
@@ -92,11 +88,7 @@ plugins:
         Command line:
           - reference/cli.md: Every command and option of the metablock command line.
         Rust:
-          - rust.md: The metablock and quantmind crates, the clients for Rust.
-        Quantmind command line:
-          - qm.md: Installing and using qm, the command line for the Quantmind API.
-          - qm-reference.md: Every command and option of qm.
-          - qm-release-notes.md: Changes in each release of qm and of the rust crates.
+          - rust.md: The metablock crate, the client for Rust.
         Background:
           - release-notes.md: Changes in each release.
   - mkdocstrings:

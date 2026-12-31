@@ -38,7 +38,7 @@ jobs:
         run: make py-test-lint
       - name: build docs
         if: matrix.python-version == '3.14'
-        run: make docs
+        run: make docs docs-quantmind
       - name: run tests
         run: make py-test
       - name: upload coverage

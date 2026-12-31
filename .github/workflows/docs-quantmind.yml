@@ -1,0 +1,39 @@
+name: docs-quantmind
+
+# Builds the Quantmind documentation, https://clients.quantmind.com, and ships it to its
+# metablock block. The Metablock documentation is published by docs.yml
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # the command line signs in to the metablock API with the identity of the job
+  id-token: write
+
+concurrency:
+  group: docs-quantmind
+  cancel-in-progress: true
+
+jobs:
+  docs-quantmind:
+    runs-on: ubuntu-latest
+    environment: prod
+    env:
+      # TODO: the id of the clients.quantmind.com block
+      METABLOCK_BLOCK_ID: ""
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.14"
+      - name: Install dependencies
+        run: uv sync --project python --all-extras --all-groups
+      - name: Build the site
+        run: make docs-quantmind
+      - name: Ship the site
+        run: uv run --project python metablock ship site-quantmind --env prod --timeout 300

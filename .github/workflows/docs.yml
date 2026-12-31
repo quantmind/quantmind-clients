@@ -1,6 +1,7 @@
 name: docs
 
-# Builds the documentation site and publishes it to GitHub Pages
+# Builds the Metablock documentation, https://py.metablock.io, and publishes it to
+# GitHub Pages. The Quantmind documentation is published by docs-quantmind.yml
 
 on:
   push:

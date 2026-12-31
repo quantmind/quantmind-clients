@@ -23,4 +23,4 @@ qm login
 qm securities get-securities --search btc
 ```
 
-The guide is at <https://py.metablock.io/qm/>.
+The guide is at <https://clients.quantmind.com/qm/>.

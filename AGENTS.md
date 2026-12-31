@@ -22,7 +22,8 @@ list:
 make py-install   # install everything with uv
 make py-lint      # black, ruff and mypy, with fixes applied
 make py-test      # pytest with coverage, against the live API
-make docs      # build the documentation in strict mode
+make docs         # build the Metablock documentation in strict mode
+make docs-quantmind # build the Quantmind documentation in strict mode
 make py-models    # download the API spec and regenerate python/metablock/schema.py
 ```
 
@@ -33,7 +34,8 @@ Layout:
 - `python/metablock/cli.py` the `metablock` command line
 - `python/tests/` the test suite
 - `rust/` the rust crates, generated from `specs/` by `codegen/` with `make rs-generate`
-- `docs/` the mkdocs site, `docs/reference/` is generated from docstrings by mkdocstrings
+- `docs/` the Metablock site, <https://py.metablock.io/>, `docs/reference/` is generated from docstrings by mkdocstrings
+- `docs-quantmind/` the Quantmind site, <https://clients.quantmind.com/>, for `qm` and the `quantmind` crate. The two sites are separate: nothing about Quantmind goes in `docs/`
 
 ## Conventions
 
@@ -59,13 +61,14 @@ The points most often missed:
   the job in GitHub Actions. A test only
   reads: never write one that creates, updates or deletes anything.
 - A new documentation page gets a line in the `nav` and in the `llmstxt`
-  sections of `mkdocs.yml`, otherwise it is missing from `llms.txt`.
+  sections of `mkdocs.yml`, or of `mkdocs-quantmind.yml`, otherwise it is missing from `llms.txt`.
 - Work on a branch and open a pull request, never commit or push to `main`.
 - Never commit or push unless the developer explicitly asks.
 
 ## Before you finish
 
 - `make py-lint` and `make py-test` pass.
-- `make docs` passes if you touched `docs/`, `mkdocs.yml` or any docstring.
+- `make docs` passes if you touched `docs/`, `mkdocs.yml` or any docstring, and
+  `make docs-quantmind` if you touched `docs-quantmind/` or `mkdocs-quantmind.yml`.
 - A change worth mentioning has an entry in the `## Unreleased` section of
   `docs/release-notes.md`.

@@ -14,4 +14,4 @@ for security in cli.get_securities(&query).await? {
 }
 ```
 
-The guide is at <https://py.metablock.io/rust/>.
+The guide is at <https://clients.quantmind.com/rust/>.

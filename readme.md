@@ -66,9 +66,8 @@ for space in cli.get_spaces().await? {
 }
 ```
 
-- [Guide to the Rust clients](./docs/rust.md)
+- [Documentation](https://py.metablock.io/rust/)
 - [Source](./rust/crates/metablock)
-- [Release notes](./docs/qm-release-notes.md)
 
 ## Quantmind for Rust
 
@@ -94,9 +93,9 @@ for security in cli.get_securities(&query).await? {
 }
 ```
 
-- [Guide to the Rust clients](./docs/rust.md)
+- [Documentation](https://clients.quantmind.com/rust/)
 - [Source](./rust/crates/quantmind)
-- [Release notes](./docs/qm-release-notes.md)
+- [Release notes](./docs-quantmind/qm-release-notes.md)
 
 ## qm
 
@@ -125,10 +124,10 @@ qm securities get-securities --search btc --limit 10
 
 `qm update` updates it to the latest release.
 
-- [Guide](./docs/qm.md), with the other ways to install it and to sign in
-- [Commands](./docs/qm-reference.md)
+- [Documentation](https://clients.quantmind.com/qm/), with the other ways to install it and to sign in
+- [Commands](https://clients.quantmind.com/qm-reference/)
 - [Source](./rust/crates/quantmind-cli)
-- [Release notes](./docs/qm-release-notes.md)
+- [Release notes](./docs-quantmind/qm-release-notes.md)
 
 ## Development
 
@@ -138,7 +137,8 @@ The repository has these folders:
 - `rust/`: the three Rust crates, `metablock`, `quantmind` and `quantmind-cli`
 - `codegen/`: the generator of the Rust clients and of the `qm` commands
 - `specs/`: the OpenAPI specs of the two APIs
-- `docs/`: the documentation site
+- `docs/`: the Metablock documentation, <https://py.metablock.io/>
+- `docs-quantmind/`: the Quantmind documentation, <https://clients.quantmind.com/>
 
 For the Python client, install
 [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
@@ -158,7 +158,8 @@ make rs-lint
 make rs-test
 ```
 
-`make docs` builds the documentation site and `make help` lists all the targets.
+`make docs` builds the Metablock documentation, `make docs-quantmind` the Quantmind
+one, and `make help` lists all the targets.
 
 The Python models, the Rust clients and the `qm` commands are generated from the
 specs: never edit them by hand. The `schema` workflow downloads the specs every day
