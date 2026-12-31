@@ -23,8 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: prod
     env:
-      # TODO: the id of the clients.quantmind.com block
-      METABLOCK_BLOCK_ID: ""
+      METABLOCK_BLOCK_ID: c7f024736ec74c008efe673c77aaee05
     steps:
       - uses: actions/checkout@v4
       - name: Install uv
