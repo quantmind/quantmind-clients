@@ -2,7 +2,7 @@
 
 [![PyPI version](https://badge.fury.io/py/metablock.svg)](https://badge.fury.io/py/metablock)
 [![qm release](https://img.shields.io/github/v/release/quantmind/quantmind-clients?label=qm)](https://github.com/quantmind/quantmind-clients/releases/latest)
-[![docs](https://github.com/quantmind/quantmind-clients/actions/workflows/docs.yml/badge.svg)](https://github.com/quantmind/quantmind-clients/actions/workflows/docs.yml)
+[![docs](https://github.com/quantmind/quantmind-clients/actions/workflows/docs-metablock.yml/badge.svg)](https://github.com/quantmind/quantmind-clients/actions/workflows/docs-metablock.yml)
 
 The clients of the [Metablock API](https://api.metablock.io/v1/docs) and of the
 [Quantmind API](https://api.quantmind.com/v1/docs). The repository has four
