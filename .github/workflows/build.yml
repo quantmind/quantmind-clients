@@ -34,7 +34,7 @@ jobs:
         with:
           target: ${{ matrix.target }}
 
-  # the tests use canned responses, so no sign in is needed
+  # the tests use a fake local server with fixtures, never the real API, so no sign in is needed
   rust:
     runs-on: ubuntu-latest
     steps:
