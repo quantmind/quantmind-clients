@@ -107,6 +107,13 @@ class Orgs(Manager):
         data = await self.cli.get(f"{self.url}/{org_id_or_name}/apps/{app_id}")
         return OrgApp(**data)
 
+    async def update_app(self, org_id_or_name: str, app_id: str, **data: Any) -> OrgApp:
+        """Update an organization app"""
+        payload = await self.cli.patch(
+            f"{self.url}/{org_id_or_name}/apps/{app_id}", json=data
+        )
+        return OrgApp(**payload)
+
     async def delete_app(self, org_id_or_name: str, app_id: str) -> None:
         """Delete an organization app"""
         await self.cli.delete(f"{self.url}/{org_id_or_name}/apps/{app_id}")

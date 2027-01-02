@@ -2762,6 +2762,96 @@
                     }
                 }
             },
+            "patch": {
+                "tags": [
+                    "Orgs"
+                ],
+                "summary": "Update an organization app",
+                "description": "Change the name, the description or the status of an app of the Organization. A field left out is not changed. An app made inactive can no longer authenticate, and the sessions it holds end, until it is made active again.",
+                "operationId": "update_org_app",
+                "security": [
+                    {
+                        "ApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "app_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "ID of the app",
+                            "title": "App Id"
+                        },
+                        "description": "ID of the app"
+                    },
+                    {
+                        "name": "org_id_or_name",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "description": "Organization ID or name",
+                            "title": "Org Id Or Name"
+                        },
+                        "description": "Organization ID or name"
+                    },
+                    {
+                        "name": "x-quantmind-api-key",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string",
+                                    "minLength": 1
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "API key",
+                            "description": "The API key for the quantmind API"
+                        },
+                        "description": "The API key for the quantmind API"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOrgApp"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "App updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OrgApp"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "description": "User is not a member of organization or does not have valid permissions"
+                    },
+                    "404": {
+                        "description": "Organization or app not found"
+                    },
+                    "422": {
+                        "description": "Invalid parameters"
+                    }
+                }
+            },
             "delete": {
                 "tags": [
                     "Orgs"
@@ -6649,6 +6739,15 @@
                 ],
                 "title": "AppIdentity"
             },
+            "AppStatus": {
+                "type": "string",
+                "enum": [
+                    "active",
+                    "inactive"
+                ],
+                "title": "AppStatus",
+                "description": "The statuses an app can be given, each an `AccountStatus`"
+            },
             "AppToken": {
                 "properties": {
                     "token": {
@@ -6880,6 +6979,13 @@
                         "title": "Role",
                         "description": "Id or name of the role granted to the app, which is what makes it a member. It must be a role of the organization creating the app.",
                         "default": "member"
+                    },
+                    "description": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "title": "Description",
+                        "description": "What the app is used for, such as links to the repository and the workflow which sign in as the app",
+                        "default": ""
                     }
                 },
                 "type": "object",
@@ -7590,6 +7696,12 @@
                         "title": "Name",
                         "description": "Name of the app"
                     },
+                    "description": {
+                        "type": "string",
+                        "title": "Description",
+                        "description": "What the app is used for",
+                        "default": ""
+                    },
                     "status": {
                         "$ref": "#/components/schemas/AccountStatus",
                         "description": "Status of the app account"
@@ -7910,6 +8022,7 @@
                     "org_roles_delete",
                     "org_apps_read",
                     "org_apps_create",
+                    "org_apps_update",
                     "org_apps_delete",
                     "org_app_identities_read",
                     "org_app_identities_create",
@@ -7928,6 +8041,7 @@
                     "signals_mids_read",
                     "signals_mids_update",
                     "bots_live_read",
+                    "accounts_live_read",
                     "news_read",
                     "accounts_read",
                     "account_read",
@@ -8557,6 +8671,50 @@
                 "type": "object",
                 "title": "UpdateOrg",
                 "description": "Fields of an organization which can be changed after creation\n\nThe short name is left out on purpose: it is the slug organizations are\naddressed by. The status is a account lifecycle field, managed by the admin\nAPI rather than by the members of the organization."
+            },
+            "UpdateOrgApp": {
+                "properties": {
+                    "name": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 32
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Name",
+                        "description": "Name of the app - must be a slug"
+                    },
+                    "description": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "maxLength": 1000
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Description",
+                        "description": "What the app is used for, an empty string removes it"
+                    },
+                    "status": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AppStatus"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Status of the app. An inactive app cannot authenticate, and its sessions end"
+                    }
+                },
+                "type": "object",
+                "title": "UpdateOrgApp",
+                "description": "The fields of an app to change, a field left out is not changed"
             },
             "UpdateOrgMember": {
                 "properties": {

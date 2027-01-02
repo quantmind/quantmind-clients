@@ -891,6 +891,29 @@ impl Common {
         response.json()
     }
 
+    /// Update an organization app
+    ///
+    /// Change the name, the description or the status of an app of the Organization. A field left out is not changed. An app made inactive can no longer authenticate, and the sessions it holds end, until it is made active again.
+    ///
+    /// `PATCH /orgs/{org_id_or_name}/apps/{app_id}`
+    pub async fn update_org_app(
+        &self,
+        org_id_or_name: impl Display,
+        app_id: impl Display,
+        body: &UpdateOrgApp,
+    ) -> Result<OrgApp> {
+        let response = self
+            .client
+            .request(
+                Method::PATCH,
+                &format!("/orgs/{}/apps/{}", segment(org_id_or_name), segment(app_id)),
+                &[],
+                Body::json(body)?,
+            )
+            .await?;
+        response.json()
+    }
+
     /// Update the roles of an organization member
     ///
     /// Replace the roles a member of the Organization holds. You must hold every permission granted by the roles the member has and the roles you give. Only an owner can give or take away the owner role, and an Organization always keeps an owner.
