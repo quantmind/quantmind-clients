@@ -688,6 +688,15 @@ class AppState(StrEnum):
     ready = "ready"
 
 
+class AppStatus(StrEnum):
+    """
+    The statuses an app can be given, each an `AccountStatus`
+    """
+
+    active = "active"
+    inactive = "inactive"
+
+
 class AppToken(BaseModel):
     token: str = Field(..., title="Token")
     """
@@ -875,6 +884,10 @@ class CreateOrgApp(BaseModel):
     role: str | None = Field("member", title="Role")
     """
     Id or name of the role granted to the app, which is what makes it a member. It must be a role of the organization creating the app.
+    """
+    description: str | None = Field("", max_length=1000, title="Description")
+    """
+    What the app is used for, such as links to the repository and the workflow which sign in as the app
     """
 
 
@@ -1366,6 +1379,7 @@ class MetablockPermission(StrEnum):
     org_roles_delete = "org_roles_delete"
     org_apps_read = "org_apps_read"
     org_apps_create = "org_apps_create"
+    org_apps_update = "org_apps_update"
     org_apps_delete = "org_apps_delete"
     org_app_identities_read = "org_app_identities_read"
     org_app_identities_create = "org_app_identities_create"
@@ -1665,6 +1679,10 @@ class OrgApp(BaseModel):
     name: str = Field(..., title="Name")
     """
     Name of the app
+    """
+    description: str | None = Field("", title="Description")
+    """
+    What the app is used for
     """
     status: AccountStatus
     """
@@ -2569,6 +2587,39 @@ class UpdateOrg(BaseModel):
     login_days: int | None = Field(14, ge=1, le=14, title="Login Days")
     """
     Days a command line login of a member lasts. The shortest among the organizations of the member applies
+    """
+
+
+class Name1(RootModel[str]):
+    root: str = Field(..., max_length=32, title="Name")
+    """
+    Name of the app - must be a slug
+    """
+
+
+class Description(RootModel[str]):
+    root: str = Field(..., max_length=1000, title="Description")
+    """
+    What the app is used for, an empty string removes it
+    """
+
+
+class UpdateOrgApp(BaseModel):
+    """
+    The fields of an app to change, a field left out is not changed
+    """
+
+    name: Name1 | None = Field(None, title="Name")
+    """
+    Name of the app - must be a slug
+    """
+    description: Description | None = Field(None, title="Description")
+    """
+    What the app is used for, an empty string removes it
+    """
+    status: AppStatus | None = None
+    """
+    Status of the app. An inactive app cannot authenticate, and its sessions end
     """
 
 

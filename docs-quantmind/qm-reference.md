@@ -204,6 +204,7 @@ qm orgs create-org-app <ORG_ID_OR_NAME> [OPTIONS]
 | `ORG_ID_OR_NAME` | Organization ID or name |
 | **`--name`** | Name of the app - must be a slug |
 | `--role` | Id or name of the role granted to the app, which is what makes it a member. It must be a role of the organization creating the app. |
+| `--description` | What the app is used for, such as links to the repository and the workflow which sign in as the app |
 
 ### create-org-app-identity
 
@@ -486,6 +487,22 @@ qm orgs update-org <ORG_ID_OR_NAME> [OPTIONS]
 | `--address` | Address of the organization |
 | `--website` | Website of the organization |
 | `--login-days` | Days a command line login of a member lasts. The shortest among the organizations of the member applies |
+
+### update-org-app
+
+Update an organization app.
+
+```
+qm orgs update-org-app <ORG_ID_OR_NAME> <APP_ID> [OPTIONS]
+```
+
+| Option | Description |
+|---|---|
+| `ORG_ID_OR_NAME` | Organization ID or name |
+| `APP_ID` | ID of the app |
+| `--name` | Name of the app - must be a slug |
+| `--description` | What the app is used for, an empty string removes it |
+| `--status` | Status of the app. An inactive app cannot authenticate, and its sessions end. One of: active, inactive |
 
 ### update-org-member
 

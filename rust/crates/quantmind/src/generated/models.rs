@@ -4,11 +4,12 @@ use chrono::NaiveDate;
 use chrono::{DateTime, Utc};
 pub use metablock::models::{
     Account, AccountCreate, AccountStatus, AccountUpdate, ApiKey, ApiKeyUpdate, ApiToken,
-    ApiTokenCreate, AppIdentity, AppToken, Country, CreateAppIdentity, CreateOrg, CreateOrgApp,
-    CreateOrgInvite, GetAccountsQuery, GetCountriesQuery, GetOrgAppsQuery, GetOrgInvitesQuery,
-    GetOrgMembersQuery, GetProvidersQuery, IdentityProvider, IdentityToken, InviteStatus, JWT,
-    LoginApproval, LoginCode, LoginCodeExchange, Org, OrgApp, OrgInvite, OrgMember, Provider,
-    ProviderKind, Session, UpdateOrg, UpdateOrgMember, User, UserProfileUpdate,
+    ApiTokenCreate, AppIdentity, AppStatus, AppToken, Country, CreateAppIdentity, CreateOrg,
+    CreateOrgApp, CreateOrgInvite, GetAccountsQuery, GetCountriesQuery, GetOrgAppsQuery,
+    GetOrgInvitesQuery, GetOrgMembersQuery, GetProvidersQuery, IdentityProvider, IdentityToken,
+    InviteStatus, JWT, LoginApproval, LoginCode, LoginCodeExchange, Org, OrgApp, OrgInvite,
+    OrgMember, Provider, ProviderKind, Session, UpdateOrg, UpdateOrgApp, UpdateOrgMember, User,
+    UserProfileUpdate,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Map;
@@ -1048,6 +1049,8 @@ pub enum QuantmindPermission {
     OrgAppsRead,
     #[serde(rename = "org_apps_create")]
     OrgAppsCreate,
+    #[serde(rename = "org_apps_update")]
+    OrgAppsUpdate,
     #[serde(rename = "org_apps_delete")]
     OrgAppsDelete,
     #[serde(rename = "org_app_identities_read")]
@@ -1084,6 +1087,8 @@ pub enum QuantmindPermission {
     SignalsMidsUpdate,
     #[serde(rename = "bots_live_read")]
     BotsLiveRead,
+    #[serde(rename = "accounts_live_read")]
+    AccountsLiveRead,
     #[serde(rename = "news_read")]
     NewsRead,
     #[serde(rename = "accounts_read")]
@@ -1132,6 +1137,7 @@ impl QuantmindPermission {
             Self::OrgRolesDelete => "org_roles_delete",
             Self::OrgAppsRead => "org_apps_read",
             Self::OrgAppsCreate => "org_apps_create",
+            Self::OrgAppsUpdate => "org_apps_update",
             Self::OrgAppsDelete => "org_apps_delete",
             Self::OrgAppIdentitiesRead => "org_app_identities_read",
             Self::OrgAppIdentitiesCreate => "org_app_identities_create",
@@ -1150,6 +1156,7 @@ impl QuantmindPermission {
             Self::SignalsMidsRead => "signals_mids_read",
             Self::SignalsMidsUpdate => "signals_mids_update",
             Self::BotsLiveRead => "bots_live_read",
+            Self::AccountsLiveRead => "accounts_live_read",
             Self::NewsRead => "news_read",
             Self::AccountsRead => "accounts_read",
             Self::AccountRead => "account_read",
@@ -1184,6 +1191,7 @@ impl From<&str> for QuantmindPermission {
             "org_roles_delete" => Self::OrgRolesDelete,
             "org_apps_read" => Self::OrgAppsRead,
             "org_apps_create" => Self::OrgAppsCreate,
+            "org_apps_update" => Self::OrgAppsUpdate,
             "org_apps_delete" => Self::OrgAppsDelete,
             "org_app_identities_read" => Self::OrgAppIdentitiesRead,
             "org_app_identities_create" => Self::OrgAppIdentitiesCreate,
@@ -1202,6 +1210,7 @@ impl From<&str> for QuantmindPermission {
             "signals_mids_read" => Self::SignalsMidsRead,
             "signals_mids_update" => Self::SignalsMidsUpdate,
             "bots_live_read" => Self::BotsLiveRead,
+            "accounts_live_read" => Self::AccountsLiveRead,
             "news_read" => Self::NewsRead,
             "accounts_read" => Self::AccountsRead,
             "account_read" => Self::AccountRead,

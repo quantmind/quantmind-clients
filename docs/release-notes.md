@@ -24,6 +24,10 @@
 - Organizations: the apps of an organization and their identities (`apps`,
   `create_app`, `get_app`, `delete_app`, `app_identities`, `create_app_identity`,
   `delete_app_identity`), and `create_app_token` to run an app on your own machine.
+- Organizations: `update_app`, to change the name, the description or the status of
+  an app. An app made `inactive` cannot authenticate, and its sessions end, until it
+  is made `active` again. The `OrgApp` and `CreateOrgApp` models have a
+  `description`, what the app is used for.
 - Organizations: `update_member`, to replace the roles of a member, and
   `delete_member`, to remove a member from the organization.
 - AI: `org_usage`, the tokens, requests and cost of the AI models charged to the
@@ -34,7 +38,7 @@
 - The `plugins` of a route can have an `ApiLimitPlugin`, which limits the requests to
   the route in place of the default limit.
 - The `MetablockPermission` model has the permissions of organization members,
-  accounts, API keys, AI agents and AI usage.
+  accounts, API keys, updates of organization apps, AI agents and AI usage.
 - Servers: `metrics`.
 - Spaces: `verification`, the `TXT` record which proves that the organization
   controls the domain of a space, and `verify_domain`, to verify the domain once the

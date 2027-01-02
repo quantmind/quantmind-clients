@@ -1341,6 +1341,46 @@ impl std::fmt::Display for AppState {
     }
 }
 
+/// The statuses an app can be given, each an `AccountStatus`
+#[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[non_exhaustive]
+pub enum AppStatus {
+    #[serde(rename = "active")]
+    Active,
+    #[serde(rename = "inactive")]
+    Inactive,
+    /// A value this version of the client does not know
+    #[serde(untagged)]
+    Other(String),
+}
+
+impl AppStatus {
+    /// The value the API uses
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Active => "active",
+            Self::Inactive => "inactive",
+            Self::Other(value) => value,
+        }
+    }
+}
+
+impl From<&str> for AppStatus {
+    fn from(value: &str) -> Self {
+        match value {
+            "active" => Self::Active,
+            "inactive" => Self::Inactive,
+            _ => Self::Other(value.to_string()),
+        }
+    }
+}
+
+impl std::fmt::Display for AppStatus {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[non_exhaustive]
 pub struct AppToken {
@@ -1915,6 +1955,9 @@ pub struct CreateOrgApp {
     /// Id or name of the role granted to the app, which is what makes it a member. It must be a role of the organization creating the app.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub role: Option<String>,
+    /// What the app is used for, such as links to the repository and the workflow which sign in as the app
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
 }
 
 impl CreateOrgApp {
@@ -1923,12 +1966,19 @@ impl CreateOrgApp {
         Self {
             name: name.into(),
             role: None,
+            description: None,
         }
     }
 
     /// Id or name of the role granted to the app, which is what makes it a member. It must be a role of the organization creating the app.
     pub fn role(mut self, role: impl Into<String>) -> Self {
         self.role = Some(role.into());
+        self
+    }
+
+    /// What the app is used for, such as links to the repository and the workflow which sign in as the app
+    pub fn description(mut self, description: impl Into<String>) -> Self {
+        self.description = Some(description.into());
         self
     }
 }
@@ -3137,6 +3187,8 @@ pub enum MetablockPermission {
     OrgAppsRead,
     #[serde(rename = "org_apps_create")]
     OrgAppsCreate,
+    #[serde(rename = "org_apps_update")]
+    OrgAppsUpdate,
     #[serde(rename = "org_apps_delete")]
     OrgAppsDelete,
     #[serde(rename = "org_app_identities_read")]
@@ -3235,6 +3287,7 @@ impl MetablockPermission {
             Self::OrgRolesDelete => "org_roles_delete",
             Self::OrgAppsRead => "org_apps_read",
             Self::OrgAppsCreate => "org_apps_create",
+            Self::OrgAppsUpdate => "org_apps_update",
             Self::OrgAppsDelete => "org_apps_delete",
             Self::OrgAppIdentitiesRead => "org_app_identities_read",
             Self::OrgAppIdentitiesCreate => "org_app_identities_create",
@@ -3294,6 +3347,7 @@ impl From<&str> for MetablockPermission {
             "org_roles_delete" => Self::OrgRolesDelete,
             "org_apps_read" => Self::OrgAppsRead,
             "org_apps_create" => Self::OrgAppsCreate,
+            "org_apps_update" => Self::OrgAppsUpdate,
             "org_apps_delete" => Self::OrgAppsDelete,
             "org_app_identities_read" => Self::OrgAppIdentitiesRead,
             "org_app_identities_create" => Self::OrgAppIdentitiesCreate,
@@ -3501,6 +3555,9 @@ pub struct OrgApp {
     pub org_id: String,
     /// Name of the app
     pub name: String,
+    /// What the app is used for
+    #[serde(default)]
+    pub description: String,
     /// Status of the app account
     pub status: AccountStatus,
     /// Roles of the organization the app holds
@@ -5403,6 +5460,62 @@ impl UpdateOrg {
     /// Days a command line login of a member lasts. The shortest among the organizations of the member applies
     pub fn login_days(mut self, login_days: i64) -> Self {
         self.login_days = Some(login_days);
+        self
+    }
+}
+
+/// The fields of an app to change, a field left out is not changed
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
+pub struct UpdateOrgApp {
+    /// Name of the app - must be a slug
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_util::value::nullable"
+    )]
+    pub name: Option<Option<String>>,
+    /// What the app is used for, an empty string removes it
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_util::value::nullable"
+    )]
+    pub description: Option<Option<String>>,
+    /// Status of the app. An inactive app cannot authenticate, and its sessions end
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::serde_util::value::nullable"
+    )]
+    pub status: Option<Option<AppStatus>>,
+}
+
+impl UpdateOrgApp {
+    /// Create it from the required fields
+    pub fn new() -> Self {
+        Self {
+            name: None,
+            description: None,
+            status: None,
+        }
+    }
+
+    /// Name of the app - must be a slug
+    pub fn name(mut self, name: Option<String>) -> Self {
+        self.name = Some(name);
+        self
+    }
+
+    /// What the app is used for, an empty string removes it
+    pub fn description(mut self, description: Option<String>) -> Self {
+        self.description = Some(description);
+        self
+    }
+
+    /// Status of the app. An inactive app cannot authenticate, and its sessions end
+    pub fn status(mut self, status: Option<AppStatus>) -> Self {
+        self.status = Some(status);
         self
     }
 }
